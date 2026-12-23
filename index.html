@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0f1211">
-<title>Franchise Trade-Checker</title>
-<meta name="claude:search" content="Ein Regel-Check für Trades in einem Madden-Franchise. Man liest ein Foto des Trades ein oder trägt ihn von Hand ein, korrigiert ihn auf zwei Karten in Teamfarben, beantwortet wenige Fragen und sieht groß, ob er nach den Community-Regeln erlaubt ist. Dunkle Sport-Optik fürs Handy. Trade checker, trade validator, league rules tool.">
+<title>Madden Franchise Germany Trade-Checker</title>
+<meta name="claude:search" content="Ein Regel-Check für Trades in einem Madden-Franchise. Man liest ein Foto des Trades ein oder trägt ihn von Hand ein, korrigiert ihn auf zwei Karten in Teamfarben, beantwortet wenige Fragen und sieht groß, ob er nach den Community-Regeln erlaubt ist, mit einem Spruch dazu. Wer sein Team wählt, wird begrüßt und sieht die Seite in Teamfarben. Dunkle Sport-Optik fürs Handy. Trade checker, trade validator, league rules tool.">
 <style>
 @font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(archivo.woff2) format("woff2")}
 :root{color-scheme:dark;--bg:#0f1211;--fl:#1b201e;--fl2:#2a312e;--ink:#f5f7f6;--soft:#aab4af;--ok:#15803f;--no:#c9242b;--ask:#ffd21f}
@@ -20,7 +20,7 @@ a{color:inherit}
 h1:focus-visible,h2:focus-visible{outline:0}
 [hidden]{display:none!important}
 header{width:100%;max-width:1000px;margin:auto;flex:none;margin-block:0;display:flex;justify-content:space-between;align-items:center;padding:12px max(16px,4vw)}
-header b{font-weight:750;font-stretch:112%}
+header{gap:12px}header b{font-weight:800;font-stretch:112%;line-height:1.2}header small{display:block;font-weight:500;font-stretch:100%;font-size:14px}header .link{flex:none;padding-right:0}
 .link{min-height:44px;padding:0 10px;font-weight:600;color:var(--soft)}.link:hover{color:var(--ink)}
 main{flex:1;display:flex;flex-direction:column}
 .v{flex:1;display:flex;flex-direction:column;gap:20px;width:100%;max-width:1000px;margin:auto;padding:12px max(16px,4vw) 28px}
@@ -34,6 +34,9 @@ main{flex:1;display:flex;flex-direction:column}
 .up input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}.up:hover .big{background:#e3e8e5}
 .acts{display:grid;gap:10px}
 @media(min-width:820px){#start{max-width:620px}}
+.mein{justify-self:start;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:4px;text-align:left}
+/* Startseite in voller Teamfarbe, der Rest dunkel im gleichen Ton */
+body.heim{--bg:var(--mt);color:var(--mti)}body.heim :is(.link,#start p,#start .lg){color:inherit}body.heim #start .sec{background:#0f1211;color:#fff}body.heim #start .sec:hover{background:#2a312e}
 /* Lesen */
 #lesen{justify-content:center;align-items:center;text-align:center}
 .scan{position:relative;width:100%;max-width:560px;border-radius:18px;overflow:hidden}.scan img{display:block;width:100%;max-height:48vh;object-fit:cover}
@@ -64,6 +67,7 @@ main{flex:1;display:flex;flex-direction:column}
 /* Ergebnis */
 .verd{padding:clamp(30px,8vh,72px) max(16px,4vw) 34px;background:var(--fl2)}.verd>div{max-width:1000px;margin:auto;display:grid;gap:14px}
 .verd h2{font-size:clamp(43px,12.5vw,104px);font-weight:900;font-stretch:120%;letter-spacing:-.03em;line-height:.98}
+.verd .sp{font-size:clamp(20px,5.500vw,26px);font-weight:750;line-height:1.25}
 .verd p{font-size:18px;font-weight:550;max-width:56ch}.verd ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;max-width:680px}
 .verd li{background:#0003;border-radius:14px;padding:13px 16px;font-weight:600}.verd li small{display:block;font-size:14px;font-weight:600;opacity:.9}
 .verd.ok{background:var(--ok)}.verd.no{background:var(--no)}.verd.ask{background:var(--ask);color:#0f1211}.verd.ask li{background:#0f12111a}
@@ -71,7 +75,7 @@ main{flex:1;display:flex;flex-direction:column}
 .sum{display:grid;gap:6px;grid-template-columns:1fr 1fr}.sum div{background:var(--t);color:var(--ti);border-radius:16px;padding:14px 16px}.sum b{font-weight:800;font-stretch:112%;font-size:18px;display:block;margin-bottom:4px}.sum p{font-size:15px;font-weight:550}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .big{font-size:16px}
 /* Dialoge */
-dialog{border:0;padding:0;color:var(--ink);background:var(--fl);width:100%;max-width:560px;max-height:88vh;margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto}
+dialog{--bg:var(--bg0,#0f1211);border:0;padding:0;color:var(--ink);background:var(--fl);width:100%;max-width:560px;max-height:88vh;margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto}
 dialog::backdrop{background:#000a}
 @media(min-width:700px){dialog{margin:auto;border-radius:24px}}
 dialog .in{padding:20px 18px 24px;display:grid;gap:16px}
@@ -99,12 +103,13 @@ svg{flex:none}
 </style>
 </head>
 <body>
-<header><b>Trade-Checker</b><button class="link" id="regeln" type="button">Regeln und Liga</button></header>
+<header><b>Madden Franchise Germany<small>Trade-Checker</small></b><button class="link" id="regeln" type="button">Regeln und Liga</button></header>
 <main>
 <section class="v" id="start">
-<div class="tx"><h1 tabindex="-1">Passt dein Trade?</h1><p id="lage" class="lg"></p><p>Foto hochladen, kurz prüfen, Ergebnis sehen. Am besten bevor du den Trade in Madden abschickst.</p>
+<div class="tx"><h1 tabindex="-1" id="gruss">Passt dein Trade?</h1><p id="lage" class="lg"></p><p>Foto hochladen, kurz prüfen, Ergebnis sehen. Am besten bevor du den Trade in Madden abschickst.</p>
 <div class="acts"><label class="up"><input type="file" id="datei" accept="image/*"><span class="big">Foto vom Trade hochladen</span></label>
 <button class="big sec" id="hand" type="button">Von Hand eintragen</button></div>
+<button class="mein" id="mein" type="button"></button>
 <p class="toast" id="fehler" role="alert" hidden></p>
 <p class="soft" style="font-size:15px">Das Foto bleibt auf deinem Gerät. Beim ersten Mal lädt die Seite rund 8 MB.</p></div>
 </section>
@@ -131,6 +136,7 @@ svg{flex:none}
 <h3>Teams der Liga</h3><ul class="tl" id="tl"></ul>
 <button type="button" class="big sec" id="verw">Liga verwalten</button><p class="soft">Spielerdaten: nflverse, NFL-Kader 2026.</p></div></dialog>
 <script src="teams.js"></script>
+<script src="sprueche.js"></script>
 <script src="spieler.js"></script>
 <script src="liga.js"></script>
 <script>
@@ -225,16 +231,31 @@ const farbe = t => { // Schrift hell oder dunkel, je nachdem was besser lesbar i
   return L > .2 ? `--t:${c};--ti:#0f1211;--r:#ffffff4d` : `--t:${c};--ti:#fff;--r:#0000003d`; };
 const I = { stift: '<path d="M4 16l1-4 8-8 3 3-8 8z"/>', weiter: '<path d="M7 4l6 6-6 6"/>', tausch: '<path d="M6 3v13M2.500 12.500L6 16l3.500-3.500M14 17V4M10.500 7.500L14 4l3.500 3.500"/>' };
 const icon = n => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
-const merke = (k, v) => { try { if (v) localStorage.setItem(k, v); return localStorage.getItem(k) || ''; } catch { return v || ''; } };
+const mem = {}, merke = (k, v) => { if (v) mem[k] = v; try { if (v) localStorage.setItem(k, v); return localStorage.getItem(k) || mem[k] || ''; } catch { return mem[k] || ''; } };
 const user = t => TEAMS.find(x => x[0] === t)?.[1] ?? '';
 const leer = () => { const me = merke('team'); return { phase: null, partner: null, me: user(me) ? me : '', other: '', origin: null, used: null, mine: [], theirs: [], n: 0, dj: merke('draftjahr'), djfrage: false, foto: false, geprueft: false }; };
 let s = leer(), v = 'start', qi = 0, lauf = 0, verlauf = true;
+
+/* ---------- Eigenes Team: Begrüßung und Farben, nur auf diesem Gerät ---------- */
+const meinTeam = () => { const t = merke('team'); return user(t) ? t : ''; };
+const heim = () => {
+  const t = meinTeam(), r = document.documentElement.style, m = (x, p) => `color-mix(in srgb, ${FARBE[t]} ${p}%, ${x})`;
+  document.body.classList.toggle('heim', !!t && v === 'start');
+  if (t) {
+    const f = farbe(t).split(';').map(x => x.split(':')[1]);
+    for (const [k, w] of [['--mt', f[0]], ['--mti', f[1]], ['--bg', m('#0b0e0d', 20)], ['--bg0', m('#0b0e0d', 20)], ['--fl', m('#161b19', 24)], ['--fl2', m('#29302d', 28)]]) r.setProperty(k, w);
+  }
+  document.querySelector('meta[name=theme-color]').content = t && v === 'start' ? FARBE[t] : '#0f1211';
+  $('mein').textContent = t ? `Dein Team: ${t}. Ändern` : 'Dein Team wählen';
+};
+const begruesse = () => { const t = meinTeam(); $('gruss').textContent = t ? spruch('gruss', user(t)) || 'Passt dein Trade?' : 'Passt dein Trade?'; };
 
 /* ---------- Navigation: Zurück-Taste des Handys funktioniert ---------- */
 const zeige = (n, i = 0) => {
   if (n !== 'start' && n !== 'lesen' && n !== 'trade' && !s.geprueft) n = 'trade';
   v = n; qi = i;
   for (const x of ['start', 'lesen', 'trade', 'fragen', 'ergebnis']) $(x).hidden = x !== n;
+  heim(); if (n === 'start') begruesse(); if (n === 'ergebnis') s.spruch = '';
   ({ trade, fragen, ergebnis })[n]?.();
   scrollTo(0, 0); $(n).querySelector('h1,h2')?.focus({ preventScroll: true });
 };
@@ -301,11 +322,16 @@ let tun = () => {}, fertig = () => {};
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return $('sheet').close(); const b = e.target.closest('button'); if (b) b.dataset.zu != null ? $('sheet').close() : tun(b); });
 $('sheet').addEventListener('close', () => { fertig(); fertig = () => {}; s.geprueft = false; if (v === 'trade') trade(); });
 const kopf = (t, z = 'Fertig') => `<div class="hd"><h3>${t}</h3><button type="button" data-zu>${z}</button></div>`;
+const teamliste = l => `<div class="tg">${l.map(t => `<button type="button" data-w="${esc(t[0])}" style="${farbe(t[0])}">${LOGO[t[0]] ? `<img src="logos/${LOGO[t[0]]}.webp" alt="" width="46" height="46">` : ''}<span>${esc(t[0])}<small>${esc(t[1] || 'CPU')}</small></span></button>`).join('')}</div>`;
 const teamwahl = k => {
   const l = TEAMS.filter(t => k === 'me' ? t[1] : t[0] !== s.me);
-  blatt(kopf(k === 'me' ? 'Welches Team hast du?' : 'Mit wem tradest du?', 'Schließen') + `<div class="tg">${l.map(t => `<button type="button" data-w="${esc(t[0])}" style="${farbe(t[0])}">${LOGO[t[0]] ? `<img src="logos/${LOGO[t[0]]}.webp" alt="" width="46" height="46">` : ''}<span>${esc(t[0])}<small>${esc(t[1] || 'CPU')}</small></span></button>`).join('')}</div>`);
-  tun = b => { s[k] = b.dataset.w; if (k === 'me') { if (!s.foto) merke('team', s.me); if (s.other === s.me) s.other = ''; } setze(); $('sheet').close(); };
+  blatt(kopf(k === 'me' ? 'Welches Team hast du?' : 'Mit wem tradest du?', 'Schließen') + teamliste(l));
+  tun = b => { s[k] = b.dataset.w; if (k === 'me') { if (!s.foto && !meinTeam()) merke('team', s.me); if (s.other === s.me) s.other = ''; } setze(); $('sheet').close(); };
 };
+$('mein').addEventListener('click', () => {
+  blatt(kopf('Welches Team hast du?', 'Schließen') + teamliste(TEAMS.filter(t => t[1])));
+  tun = b => { merke('team', b.dataset.w); s = leer(); heim(); begruesse(); $('sheet').close(); };
+});
 const liste = k => k === 'me' ? 'mine' : 'theirs';
 const neu = (t, k) => {
   const i = { id: ++s.n, t, name: '', rookie: '', round: '', year: '' }; s[liste(k)].push(i); bearbeite(i.id, true);
@@ -381,9 +407,10 @@ const grundlage = () => [PHASE.find(p => p[0] === s.phase)?.[1], pickJahre().len
 const text = () => { const e = pruefe(s), L = a => a.map(i => label(i) + (i.rookie === 'yes' ? ' (Rookie)' : '')).join(', ');
   return [`${{ ok: '✅', no: '❌', ask: '⚠️', open: '⚠️' }[e.st]} Trade-Check: ${KOPF[e.st][0]}`, '', `${s.me} geben ab: ${L(s.mine)}`, `${s.other}${s.partner === 'cpu' ? ' (CPU)' : ''} geben ab: ${L(s.theirs)}`, ...(wichtig(e).length ? ['', ...wichtig(e).map(r => `Regel ${r.nr}: ${r.txt}`)] : []), '', `Angaben: ${grundlage()}`].join('\n'); };
 const ergebnis = () => {
-  const e = pruefe(s), [a, b] = KOPF[e.st], w = wichtig(e), limit = e.st === 'ok' && s.partner === 'cpu' && s.origin === 'self' && spieler().length;
+  const e = pruefe(s); s.spruch ||= spruch(e.st, user(s.me));
+  const [a, b] = KOPF[e.st], w = wichtig(e), limit = e.st === 'ok' && s.partner === 'cpu' && s.origin === 'self' && spieler().length;
   const m = (t, l) => `<div style="${farbe(t)}"><b>${esc(t)}</b>${l.map(i => `<p>${esc(label(i))}${i.rookie === 'yes' ? ' (Rookie)' : ''}</p>`).join('')}</div>`;
-  $('ergebnis').innerHTML = `<div class="verd ${e.st}"><div><h2 tabindex="-1">${a}</h2><p>${b}${limit ? ' Danach ist dein CPU-Trade für diese Saison verbraucht.' : ''}</p>${w.length ? `<ul>${w.map(r => `<li><small>Regel ${r.nr}: ${r.titel}</small>${esc(r.txt)}</li>`).join('')}</ul>` : ''}</div></div>
+  $('ergebnis').innerHTML = `<div class="verd ${e.st}"><div><h2 tabindex="-1">${a}</h2>${s.spruch ? `<p class="sp">${esc(s.spruch)}</p>` : ''}<p>${b}${limit ? ' Danach ist dein CPU-Trade für diese Saison verbraucht.' : ''}</p>${w.length ? `<ul>${w.map(r => `<li><small>Regel ${r.nr}: ${r.titel}</small>${esc(r.txt)}</li>`).join('')}</ul>` : ''}</div></div>
   <div class="v"><div class="sum">${m(s.me, s.mine)}${m(s.other, s.theirs)}</div><p class="soft">Geprüft mit: ${grundlage()}.${e.st === 'no' && e.regeln.some(r => r.st === 'open') ? ' Weitere Regeln wurden nicht mehr geprüft.' : ''}</p>
   ${s.ligafehler ? '<p class="soft">Die Liga-Daten waren nicht erreichbar, deshalb wurdest du nach Phase und CPU-Trade gefragt.</p>' : ''}
   ${s.used === 'yes' && s.liga && s.partner === 'cpu' ? `<p class="soft">Schon eingetragen: ${esc(Liga.stand?.trades.find(t => t.team === s.me)?.text || '')}</p>` : ''}
@@ -401,7 +428,7 @@ $('ergebnis').addEventListener('click', async e => {
     try {
       const o = await Liga.sende({ a: 'trade', id, team: s.me, text: `${s.me} geben ${k(s.mine)}. ${s.other} geben ${k(s.theirs)}.` });
       if (o.ok) { s.eintrag = id; ergebnis(); }
-      else if (o.fehler === 'schon') { s.used = 'yes'; ergebnis(); }
+      else if (o.fehler === 'schon') { s.used = 'yes'; s.spruch = ''; ergebnis(); }
       else throw Error(o.fehler);
     } catch (f) { console.warn(f); b.disabled = false; b.textContent = 'Trade ist durch, eintragen'; $('cm').textContent = 'Eintragen hat nicht geklappt. Versuch es gleich noch einmal.'; }
   }
