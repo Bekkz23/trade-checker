@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1211">
+<title>Franchise Trade-Checker</title>
+<meta name="claude:search" content="Ein Regel-Check für Trades in einem Madden-Franchise. Man liest ein Foto des Trades ein oder trägt ihn von Hand ein, korrigiert ihn auf zwei Karten in Teamfarben, beantwortet wenige Fragen und sieht groß, ob er nach den Community-Regeln erlaubt ist. Dunkle Sport-Optik fürs Handy. Trade checker, trade validator, league rules tool.">
+<style>
+@font-face{font-family:Archivo;font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(archivo.woff2) format("woff2")}
+:root{color-scheme:dark;--bg:#0f1211;--fl:#1b201e;--fl2:#2a312e;--ink:#f5f7f6;--soft:#aab4af;--ok:#15803f;--no:#c9242b;--ask:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+h1,h2,h3{font-weight:800;font-stretch:118%;line-height:1.06;letter-spacing:-.015em;margin:0;text-wrap:balance;outline:0}
+h1{font-size:clamp(36px,9.6vw,60px)}h2{font-size:clamp(27px,7vw,38px)}h3{font-size:20px}p{margin:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+h1:focus-visible,h2:focus-visible{outline:0}
+[hidden]{display:none!important}
+header{width:100%;max-width:1000px;margin:auto;flex:none;margin-block:0;display:flex;justify-content:space-between;align-items:center;padding:12px max(16px,4vw)}
+header b{font-weight:750;font-stretch:112%}
+.link{min-height:44px;padding:0 10px;font-weight:600;color:var(--soft)}.link:hover{color:var(--ink)}
+main{flex:1;display:flex;flex-direction:column}
+.v{flex:1;display:flex;flex-direction:column;gap:20px;width:100%;max-width:1000px;margin:auto;padding:12px max(16px,4vw) 28px}
+.big{display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;text-decoration:none;min-height:58px;width:100%;border-radius:16px;background:#fff;color:#0f1211;font-weight:750;font-size:18px;padding:10px 18px}
+.big:hover{background:#e3e8e5}.sec{background:var(--fl2);color:var(--ink)}.sec:hover{background:#38413d}
+.soft{color:var(--soft);font-size:15px}
+/* Start */
+#start{display:grid;gap:26px;align-content:center}
+#start .tx{display:grid;gap:14px}#start .tx p{color:var(--soft);font-size:17px;max-width:36ch}
+.up{position:relative;display:block}.up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.up input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}.up:hover .big{background:#e3e8e5}
+.acts{display:grid;gap:10px}
+.art{position:relative;height:clamp(230px,36vh,400px);margin-inline:calc(-1*max(16px,4vw));overflow:hidden;background:linear-gradient(105deg,#0b2f8a 0 49.6%,#0f1211 49.6% 50.4%,#d50a0a 50.4%)}
+.art div{position:absolute;width:42%;display:grid;gap:7px}
+.art .l{left:5%;top:13%;transform:rotate(-4deg)}.art .r{right:4%;top:24%;transform:rotate(3deg)}
+.art b{font-size:clamp(18px,5vw,24px);font-weight:800;font-stretch:118%;line-height:1.1}
+.art span{background:#0006;border-radius:10px;padding:8px 12px;font-weight:650;font-size:15px}
+.art em{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);font-style:normal;background:#fff;color:#0f1211;border-radius:99px;padding:9px 20px;font-weight:800;display:flex;gap:8px;align-items:center;white-space:nowrap}
+.art em svg{color:var(--ok)}
+@media(min-width:820px){#start{grid-template-columns:1fr 1fr;gap:48px}.art{order:2;height:480px;margin:0;border-radius:28px}}
+/* Lesen */
+#lesen{justify-content:center;align-items:center;text-align:center}
+.scan{position:relative;width:100%;max-width:560px;border-radius:18px;overflow:hidden}.scan img{display:block;width:100%;max-height:48vh;object-fit:cover}
+.scan::after{content:"";position:absolute;inset:0 0 auto;height:34%;background:linear-gradient(#fff0,#fff6);border-bottom:3px solid #fff;animation:s 1.8s ease-in-out infinite alternate}
+@keyframes s{from{transform:translateY(-100%)}to{transform:translateY(200%)}}
+.bar{width:100%;max-width:560px;height:8px;border-radius:9px;background:var(--fl2);overflow:hidden}.bar i{display:block;height:100%;width:4%;background:#fff;border-radius:9px;transition:width .5s}
+/* Trade */
+.pic{position:relative;padding:0;border-radius:16px;overflow:hidden;display:block;width:100%;background:#000}.pic img{display:block;width:100%;max-height:250px;object-fit:contain}
+.pic span{position:absolute;right:10px;bottom:10px;background:#000c;border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px}
+.cards{display:grid;gap:6px;position:relative}
+.card{background:var(--t);color:var(--ti);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.card .team{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:52px;padding:2px 6px;width:100%}
+.team strong{display:block;font-size:26px;font-weight:800;font-stretch:118%;line-height:1.1}.team small{font-size:14px;font-weight:550}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;border-radius:13px;background:var(--r);text-align:left;font-weight:700;font-size:17px}
+.row span{flex:1;overflow-wrap:anywhere}.row small{font-weight:550;font-size:14px}
+.row.f{background:var(--ask);color:#0f1211}
+.plus{display:flex;gap:8px;margin-top:auto}.plus button{flex:1;min-height:48px;border-radius:13px;border:1.5px dashed currentColor;font-weight:650}
+.swap{justify-self:center;margin:-20px 0;z-index:1;width:auto;min-height:44px;border-radius:99px;background:#0f1211;color:#fff;font-weight:650;font-size:14px;padding:0 16px;display:flex;align-items:center;gap:8px}
+.foot{padding-top:4px}
+@media(min-width:700px){.cards{grid-template-columns:1fr 1fr}.swap{grid-row:2;grid-column:1/-1;margin:6px 0 0}.foot{align-self:center;width:min(100%,460px)}}
+/* Fragen */
+#fragen{max-width:620px;justify-content:center;gap:24px}
+.step{display:flex;gap:6px}.step i{flex:1;height:5px;border-radius:9px;background:var(--fl2)}.step i.d{background:#fff}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;width:100%;min-height:72px;padding:12px 20px;border-radius:18px;background:var(--fl);font-weight:750;font-size:19px;line-height:1.25}
+.opt:hover{background:var(--fl2)}.opt small{display:block;font-weight:500;font-size:15px;color:var(--soft);margin-top:2px}
+.opt[aria-pressed=true]{background:#fff;color:#0f1211}.opt[aria-pressed=true] small{color:#48524d}
+/* Ergebnis */
+.verd{padding:clamp(30px,8vh,72px) max(16px,4vw) 34px;background:var(--fl2)}.verd>div{max-width:1000px;margin:auto;display:grid;gap:14px}
+.verd h2{font-size:clamp(43px,12.5vw,104px);font-weight:900;font-stretch:120%;letter-spacing:-.03em;line-height:.98}
+.verd p{font-size:18px;font-weight:550;max-width:56ch}.verd ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;max-width:680px}
+.verd li{background:#0003;border-radius:14px;padding:13px 16px;font-weight:600}.verd li small{display:block;font-size:14px;font-weight:600;opacity:.9}
+.verd.ok{background:var(--ok)}.verd.no{background:var(--no)}.verd.ask{background:var(--ask);color:#0f1211}.verd.ask li{background:#0f12111a}
+#ergebnis .v{margin:0 auto}
+.sum{display:grid;gap:6px;grid-template-columns:1fr 1fr}.sum div{background:var(--t);color:var(--ti);border-radius:16px;padding:14px 16px}.sum b{font-weight:800;font-stretch:112%;font-size:18px;display:block;margin-bottom:4px}.sum p{font-size:15px;font-weight:550}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .big{font-size:16px}
+/* Dialoge */
+dialog{border:0;padding:0;color:var(--ink);background:var(--fl);width:100%;max-width:560px;max-height:88vh;margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto}
+dialog::backdrop{background:#000a}
+@media(min-width:700px){dialog{margin:auto;border-radius:24px}}
+dialog .in{padding:20px 18px 24px;display:grid;gap:16px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px}.hd button{min-width:44px;min-height:44px;border-radius:99px;background:var(--fl2);padding:0 16px;font-weight:650}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.chips button{min-height:54px;border-radius:13px;background:var(--fl2);font-weight:750;font-size:18px}
+.chips button[aria-pressed=true]{background:#fff;color:#0f1211}
+.lab{font-weight:650;margin-bottom:8px}
+input[type=text],input[type=password]{width:100%;height:56px;border-radius:13px;border:2px solid var(--fl2);background:var(--bg);padding:0 16px;font-size:18px;font-weight:650}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tg button{min-height:56px;text-align:left;border-radius:13px;padding:8px 14px;background:var(--t);color:var(--ti);font-weight:750;line-height:1.2}.tg small{display:block;font-weight:550;font-size:13px}
+.del{color:#ff9a9d;min-height:48px;font-weight:650}
+#rg{max-width:760px}#rg ol,#rg ul{margin:0;padding-left:22px}#rg li{margin-bottom:9px}#rg .tl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 18px}#rg .tl li{margin:0}#rg .tl span{color:var(--soft)}
+#zoom{max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:#000}#zoom div{overflow:auto;height:100%}#zoom img{display:block;min-width:min(1100px,230vw);margin:auto}#zoom button{position:fixed;right:14px;top:14px;min-height:46px;padding:0 20px;border-radius:99px;background:#fff;color:#0f1211;font-weight:700}
+.lg:empty{display:none}#start .lg{color:var(--ink);font-weight:700}
+.row .u{display:block}.row .u b{background:var(--ask);color:#0f1211;border-radius:6px;padding:1px 7px;font-weight:750}
+#hits{display:grid;gap:8px}.hit{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:56px;padding:8px 14px;border-radius:13px;background:var(--fl2);font-weight:700}.hit small{display:block;font-weight:500;font-size:14px;color:var(--soft)}.hit b{background:var(--ask);color:#0f1211;border-radius:6px;padding:1px 8px;font-size:14px}.hit.frei{background:none;border:1.5px dashed #56605b}
+.opt.k{min-height:54px;font-size:17px;background:var(--fl2)}.opt.k[aria-pressed=true]{background:#fff}
+.jahr{display:flex;align-items:center;gap:18px}.jahr strong{font-size:28px;font-weight:800}.jahr button{width:54px;height:54px;border-radius:13px;background:var(--fl2);font-size:26px;font-weight:600}
+.note{background:var(--ask);color:#0f1211;border-radius:13px;padding:12px 14px;font-weight:600}.done{font-weight:750;font-size:18px}
+.ct{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--fl2)}.ct small{display:block;color:var(--soft);font-size:14px}.ct button{min-height:44px;color:#ff9a9d;font-weight:650}
+.big:disabled{opacity:.55;cursor:default}
+.toast{font-weight:600;min-height:24px}
+textarea{width:100%;height:150px;background:var(--fl);color:var(--ink);border:0;border-radius:13px;padding:12px;font:15px/1.4 Archivo,sans-serif}
+svg{flex:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><b>Trade-Checker</b><button class="link" id="regeln" type="button">Regeln und Liga</button></header>
+<main>
+<section class="v" id="start">
+<div class="art" aria-hidden="true"><div class="l"><b>Giants</b><span>J. Winston</span><span>Pick 2027</span></div><div class="r"><b>Buccaneers</b><span>E. Egbuka</span></div><em><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="3.4"><path d="M3 11l5 5L17 5"/></svg>Erlaubt</em></div>
+<div class="tx"><h1 tabindex="-1">Passt dein Trade?</h1><p id="lage" class="lg"></p><p>Foto hochladen, kurz prüfen, Ergebnis sehen. Am besten bevor du den Trade in Madden abschickst.</p>
+<div class="acts"><label class="up"><input type="file" id="datei" accept="image/*"><span class="big">Foto vom Trade hochladen</span></label>
+<button class="big sec" id="hand" type="button">Von Hand eintragen</button></div>
+<p class="toast" id="fehler" role="alert" hidden></p>
+<p class="soft" style="font-size:15px">Das Foto bleibt auf deinem Gerät. Beim ersten Mal lädt die Seite rund 8 MB.</p></div>
+</section>
+<section class="v" id="lesen" hidden><h2 tabindex="-1">Foto wird gelesen</h2><div class="scan"><img id="fi" alt=""></div><div class="bar"><i id="fb"></i></div><p class="soft" id="fs" role="status"></p><button class="link" id="ab" type="button">Abbrechen und von Hand eintragen</button></section>
+<section class="v" id="trade" hidden></section>
+<section class="v" id="fragen" hidden></section>
+<section id="ergebnis" hidden></section>
+</main>
+<dialog id="sheet" aria-label="Bearbeiten"><div class="in"></div></dialog>
+<dialog id="zoom" aria-label="Foto"><div><img alt="Dein Foto vom Trade"></div><button type="button">Schließen</button></dialog>
+<dialog id="rg" aria-label="Regeln und Teams"><div class="in"><div class="hd"><h2>Eure Regeln</h2><button type="button">Schließen</button></div>
+<ol><li><b>Rookie-Trades verboten.</b> Das gilt für User-Teams und CPU-Teams.</li>
+<li><b>CPU-Trades begrenzt.</b> Jeder User darf pro Saison maximal 1 selbstgebauten Trade mit der CPU durchführen, dabei darf nur ein Spieler auf CPU-Seite stehen und mindestens ein Spieler auf Userseite. Es dürfen nur Picks aus dem aktuellen und Folgejahr verwendet werden.</li>
+<li><b>Reine Pick-Trades mit der CPU</b> sind nur während des Drafts erlaubt und in der Anzahl unbegrenzt.</li>
+<li><b>Trades sind bis zur Deadline erlaubt.</b> Das neue Jahr beginnt mit Start des Drafts.</li></ol>
+<h3>So legt der Checker sie aus</h3>
+<ul><li>Angebote, die von der CPU kommen, sind unbegrenzt erlaubt und zählen nicht zum Limit. Regeln 1, 3 und 4 gelten trotzdem.</li>
+<li>Ein Spieler ist Rookie bis zum Start des nächsten Drafts. Für echte NFL-Spieler weiß das die Datenbank, bei anderen fragt der Checker nach.</li>
+<li>Ein selbstgebauter CPU-Trade zählt, sobald er im Checker eingetragen ist.</li>
+<li>Nach der Deadline sind bis zum Draftstart alle Trades verboten, auch zwischen Usern.</li>
+<li>„Aktuelles Jahr und Folgejahr“ sind die zwei nächsten Drafts, deren Picks es noch gibt. Während des Drafts zählt der laufende mit.</li>
+<li>Ob diese Jahresgrenze auch zwischen Usern gilt, ist noch offen. Der Checker meldet dann „Erst klären“.</li></ul>
+<p class="soft">Die Auslegung ist vorläufig und noch nicht von der Liga bestätigt.</p>
+<h3>Teams der Liga</h3><ul class="tl" id="tl"></ul>
+<button type="button" class="big sec" id="verw">Liga verwalten</button><p class="soft">Spielerdaten: nflverse, NFL-Kader 2026.</p></div></dialog>
+<script src="teams.js"></script>
+<script src="spieler.js"></script>
+<script src="liga.js"></script>
+<script>
+/* ===== Regelwerk: hier wird angepasst, wenn die Liga etwas anders festlegt ===== */
+const CONFIG = {
+  cpuAngeboteFrei: true,        // CPU-Angebote zählen nicht zum Limit und sind von Regel 2 ausgenommen
+  nachDeadlineAllesZu: true,    // false: User-User-Trades bleiben nach der Deadline erlaubt
+  maxSpielerCpu: 1,
+  spaetePicksUserTrades: 'ask', // User-User-Trade mit späteren Picks: 'ok' | 'no' | 'ask'
+  cpuOhneSpieler: 'ask',        // Spieler gegen reine CPU-Picks: 'ok' | 'no' | 'ask'
+  spaetePicksImPickTrade: 'ask' // reiner Pick-Trade mit späteren Picks: 'ok' | 'no' | 'ask'
+};
+/* Zustand: phase draft|open|closed, partner user|cpu, origin self|offer, used no|yes,
+   dj: Jahr des nächsten (oder laufenden) Drafts, z. B. '2027'
+   mine/theirs: {t:'player',name,rookie:yes|no} oder {t:'pick',round,year:'2027'} */
+function pruefe(s) {
+  const P = a => a.filter(i => i.t === 'player'), all = [...s.mine, ...s.theirs];
+  const voll = s.mine.length > 0 && s.theirs.length > 0, rein = voll && !P(all).length;
+  const cpu = s.partner === 'cpu', out = [];
+  const add = (nr, titel, st, txt) => out.push({ nr, titel, st, txt });
+  const picks = all.filter(i => i.t === 'pick'), dj = +s.dj;
+  const spaet = dj && picks.some(i => +i.year > dj + 1);
+  const jahr = !picks.length ? '' : picks.some(i => !i.year) ? 'Wähle bei jedem Pick das Jahr.' : !dj ? 'Gib an, welcher Draft als Nächstes ansteht.'
+    : picks.some(i => +i.year < dj) ? `Ein Pick liegt vor dem Draft ${dj}. Prüfe die Jahre.` : '';
+
+  // Regel 1
+  const rk = P(all).filter(i => i.rookie === 'yes');
+  if (rk.length) {
+    const n = rk.map(i => i.name.trim()).filter(Boolean);
+    add(1, 'Rookies', 'no', (n.length ? n.join(', ') + (n.length > 1 ? ' sind Rookies. ' : ' ist Rookie. ') : 'Im Trade steckt ein Rookie. ') + 'Rookies dürfen nicht getradet werden.');
+  } else if (P(all).some(i => !i.rookie)) add(1, 'Rookies', 'open', 'Gib bei jedem Spieler an, ob er Rookie ist.');
+  else if (!voll) add(1, 'Rookies', 'open', 'Trag erst beide Seiten des Trades ein.');
+  else add(1, 'Rookies', 'ok', 'Kein Rookie im Trade.');
+
+  // Regel 2
+  const R2 = 'CPU-Trade';
+  if (!s.partner) add(2, R2, 'open', 'Wähle, mit wem du tradest.');
+  else if (!cpu) {
+    const m = CONFIG.spaetePicksUserTrades;
+    if (m !== 'ok' && jahr) add(2, R2, 'open', jahr);
+    else if (m !== 'ok' && spaet) add(2, R2, m, m === 'no' ? `Erlaubt sind nur Picks aus ${dj} und ${dj + 1}.` : `Ein Pick liegt nach ${dj + 1}. Ob die Jahresgrenze auch zwischen Usern gilt, ist noch offen.`);
+    else add(2, R2, 'na', 'Gilt nur für Trades mit der CPU.');
+  }
+  else if (!s.origin) add(2, R2, 'open', 'Gib an, wer den Trade gebaut hat.');
+  else if (s.origin === 'offer' && CONFIG.cpuAngeboteFrei) add(2, R2, 'ok', 'Das Angebot kam von der CPU und zählt nicht zum Limit.');
+  else if (rein) add(2, R2, 'na', 'Reiner Pick-Trade, hier gilt Regel 3.');
+  else {
+    const no = [], ask = [], open = [], c = P(s.theirs).length;
+    if (s.used === 'yes') no.push('Du hast deinen einen selbstgebauten CPU-Trade in dieser Saison schon gemacht.');
+    if (c > CONFIG.maxSpielerCpu) no.push(`Auf CPU-Seite stehen ${c} Spieler, erlaubt ist nur einer.`);
+    if (s.mine.length && !P(s.mine).length && c) no.push('Auf deiner Seite muss mindestens ein Spieler stehen.');
+    if (spaet) no.push(`Erlaubt sind nur Picks aus ${dj} und ${dj + 1}.`);
+    if (voll && !c) ({ no, ask, ok: [] })[CONFIG.cpuOhneSpieler].push('Von der CPU kommen nur Picks und kein Spieler. Das ist in den Regeln nicht eindeutig geklärt.');
+    if (!voll) open.push('Trag erst beide Seiten des Trades ein.');
+    if (jahr) open.push(jahr);
+    if (!s.used) open.push('Gib an, ob du in dieser Saison schon einen CPU-Trade gebaut hast.');
+    const st = no.length ? 'no' : open.length ? 'open' : ask.length ? 'ask' : 'ok';
+    add(2, R2, st, ({ no, open, ask, ok: ['Das ist dein einziger selbstgebauter CPU-Trade in dieser Saison, danach ist dein Limit erreicht.'] })[st].join(' '));
+  }
+
+  // Regel 3
+  const R3 = 'Reiner Pick-Trade';
+  if (!s.partner || (cpu && !voll)) add(3, R3, 'open', s.partner ? 'Trag erst beide Seiten des Trades ein.' : 'Wähle, mit wem du tradest.');
+  else if (!cpu) add(3, R3, 'na', 'Gilt nur für Trades mit der CPU.');
+  else if (!rein) add(3, R3, 'na', 'Im Trade steckt mindestens ein Spieler.');
+  else if (!s.phase) add(3, R3, 'open', 'Wähle den Zeitpunkt.');
+  else if (s.phase !== 'draft') add(3, R3, 'no', 'Reine Pick-Trades mit der CPU sind nur während des Drafts erlaubt.');
+  else if (jahr) add(3, R3, 'open', jahr);
+  else if (spaet && s.origin === 'self' && CONFIG.spaetePicksImPickTrade !== 'ok') add(3, R3, CONFIG.spaetePicksImPickTrade, 'Ein Pick liegt nach dem Folgejahr. Ob das bei reinen Pick-Trades erlaubt ist, steht nicht eindeutig in den Regeln.');
+  else add(3, R3, 'ok', 'Der Draft läuft, die Anzahl ist unbegrenzt.');
+
+  // Regel 4
+  const R4 = 'Zeitpunkt';
+  if (!s.phase) add(4, R4, 'open', 'Wähle den Zeitpunkt.');
+  else if (s.phase !== 'closed') add(4, R4, 'ok', s.phase === 'draft' ? 'Mit dem Draft hat das neue Jahr begonnen, Trades sind offen.' : 'Die Deadline ist noch nicht vorbei.');
+  else if (CONFIG.nachDeadlineAllesZu || cpu) add(4, R4, 'no', 'Die Deadline ist vorbei. Trades sind erst ab Draftstart wieder erlaubt.');
+  else add(4, R4, s.partner ? 'ok' : 'open', s.partner ? 'Zwischen Usern auch nach der Deadline erlaubt.' : 'Wähle, mit wem du tradest.');
+
+  const h = x => out.some(o => o.st === x);
+  if (s.foto && !s.geprueft) return { st: 'foto', regeln: out };
+  return { st: h('no') ? 'no' : h('open') ? 'open' : h('ask') ? 'ask' : 'ok', regeln: out };
+}
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
+const FARBE = { '49ers': '#aa0000', Bengals: '#fb4f14', Bills: '#00338d', Broncos: '#fb4f14', Browns: '#5a2a0c', Buccaneers: '#d50a0a', Cardinals: '#97233f', Chargers: '#0080c6', 'Chicago Caps': '#c83803', Chiefs: '#e31837', Colts: '#1f4f9c', Commanders: '#6e1a1a', Cowboys: '#0a3a8c', Dolphins: '#008e97', Eagles: '#00565e', Falcons: '#a71930', Giants: '#0b2f8a', Jaguars: '#006778', Jets: '#125740', Lions: '#0076b6', Oilers: '#4b92db', Packers: '#28503f', Panthers: '#0085ca', Patriots: '#1c3f77', Raiders: '#a5acaf', Rams: '#1f4fb8', Ravens: '#35209c', Saints: '#d3bc8d', Seahawks: '#69be28', Steelers: '#ffb612', Titans: '#4b92db', Vikings: '#4f2683' };
+const farbe = t => { // Schrift hell oder dunkel, je nachdem was besser lesbar ist
+  const c = FARBE[t] || '#39423e', l = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(x => x <= .04 ? x / 12.9 : ((x + .055) / 1.055) ** 2.4), L = l[0] * .2126 + l[1] * .7152 + l[2] * .0722;
+  return L > .2 ? `--t:${c};--ti:#0f1211;--r:#ffffff4d` : `--t:${c};--ti:#fff;--r:#0000003d`; };
+const I = { stift: '<path d="M4 16l1-4 8-8 3 3-8 8z"/>', weiter: '<path d="M7 4l6 6-6 6"/>', tausch: '<path d="M6 3v13M2.500 12.500L6 16l3.500-3.500M14 17V4M10.500 7.500L14 4l3.500 3.500"/>' };
+const icon = n => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const merke = (k, v) => { try { if (v) localStorage.setItem(k, v); return localStorage.getItem(k) || ''; } catch { return v || ''; } };
+const user = t => TEAMS.find(x => x[0] === t)?.[1] ?? '';
+const leer = () => { const me = merke('team'); return { phase: null, partner: null, me: user(me) ? me : '', other: '', origin: null, used: null, mine: [], theirs: [], n: 0, dj: merke('draftjahr'), djfrage: false, foto: false, geprueft: false }; };
+let s = leer(), v = 'start', qi = 0, lauf = 0, verlauf = true;
+
+/* ---------- Navigation: Zurück-Taste des Handys funktioniert ---------- */
+const zeige = (n, i = 0) => {
+  if (n !== 'start' && n !== 'lesen' && n !== 'trade' && !s.geprueft) n = 'trade';
+  v = n; qi = i;
+  for (const x of ['start', 'lesen', 'trade', 'fragen', 'ergebnis']) $(x).hidden = x !== n;
+  ({ trade, fragen, ergebnis })[n]?.();
+  scrollTo(0, 0); $(n).querySelector('h1,h2')?.focus({ preventScroll: true });
+};
+const geh = (n, i = 0) => { try { history.pushState({ v: n, qi: i }, ''); } catch { verlauf = false; } zeige(n, i); };
+const zurueck = () => { if (verlauf && history.state?.v) history.back(); else v === 'fragen' && qi ? zeige('fragen', qi - 1) : zeige(v === 'trade' ? 'start' : 'trade'); };
+addEventListener('popstate', e => { lauf++; const z = e.state; zeige(z?.v && z.v !== 'lesen' ? z.v : 'start', z?.qi || 0); });
+
+/* ---------- Trade ---------- */
+const finde = id => [...s.mine, ...s.theirs].find(i => i.id == id);
+const setze = () => { s.partner = s.other ? (user(s.other) ? 'user' : 'cpu') : null; };
+const label = i => i.t === 'player' ? i.name.trim() || 'Spieler' : `Pick ${i.year || '?'}${i.round ? `, Runde ${i.round}` : ''}`;
+const saison = () => Liga.saison() ?? (s.phase && s.dj ? Liga.saison({ phase: s.phase, dj: +s.dj }) : null);
+const istRookie = i => i.ry && saison() ? (i.ry >= saison() ? 'yes' : 'no') : ''; // Rookie bis zum Start des nächsten Drafts
+const setzeSpieler = (i, p) => { i.name = p.n; i.pos = p.p; i.ry = p.j; delete i.kand; };
+const ordne = (i, team) => { const k = Suche.finde(i.name, { 'Chicago Caps': 'Bears', Oilers: 'Texans' }[team] || team); if (k.length === 1) setzeSpieler(i, k[0]); else if (k.length) i.kand = k.slice(0, 12); };
+const zeile = i => i.t === 'player'
+  ? `<button type="button" class="row ${i.kand?.length ? 'f' : ''}" data-e="${i.id}"><span>${esc(label(i))}<small class="u">${i.kand?.length ? 'Welcher Spieler ist das?' : i.ry ? esc(i.pos) + (istRookie(i) === 'yes' ? ', <b>Rookie</b>' : '') : 'nicht in der Datenbank'}</small></span>${icon('stift')}</button>`
+  : `<button type="button" class="row ${i.year ? '' : 'f'}" data-e="${i.id}"><span>${i.year ? `Pick ${i.year}` : 'Jahr fehlt'}${i.round ? `<small>, Runde ${i.round}</small>` : ''}</span>${icon('stift')}</button>`;
+const karte = (k, t, text) => `<div class="card" style="${farbe(t)}"><button type="button" class="team" data-t="${k}"><span><strong>${esc(t || (k === 'me' ? 'Dein Team' : 'Trade-Partner'))}</strong><small>${t ? `${esc(user(t) || 'CPU')}, ${text}` : 'Antippen und wählen'}</small></span>${icon('stift')}</button>
+  ${s[k === 'me' ? 'mine' : 'theirs'].map(zeile).join('')}<div class="plus"><button type="button" data-a="player" data-k="${k}">+ Spieler</button><button type="button" data-a="pick" data-k="${k}">+ Pick</button></div></div>`;
+const fehlt = () => !s.me ? ['Dein Team wählen', () => teamwahl('me')] : !s.other ? ['Trade-Partner wählen', () => teamwahl('other')]
+  : !s.mine.length ? [`Was geben die ${s.me} ab?`, null, 'me'] : !s.theirs.length ? [`Was geben die ${s.other} ab?`, null, 'other']
+  : alle().some(i => i.kand?.length) ? ['Spieler auswählen', () => bearbeite(alle().find(i => i.kand?.length).id)]
+  : (x => x && ['Jahr beim Pick ergänzen', () => bearbeite(x.id)])([...s.mine, ...s.theirs].find(i => i.t === 'pick' && !i.year));
+const trade = () => {
+  const f = fehlt();
+  $('trade').innerHTML = `<h2 tabindex="-1">${s.foto ? 'Stimmt alles?' : 'Wer gibt was ab?'}</h2>
+  ${s.foto ? `<p class="soft">${s.unsicher ? 'Die beiden Seiten waren nicht klar zu erkennen. Prüfe besonders, wer was abgibt. ' : ''}Vergleiche mit deinem Foto, auch ob etwas fehlt. Zum Ändern antippen.</p>` : ''}
+  ${$('fi').src && s.foto ? `<button type="button" class="pic" id="gross"><img src="${$('fi').src}" alt="Dein Foto vom Trade"><span>Vergrößern</span></button>` : ''}
+  <div class="cards">${karte('me', s.me, 'gibt ab')}${karte('other', s.other, 'gibt ab')}${s.mine.length || s.theirs.length ? `<button type="button" class="swap" id="tausch">${icon('tausch')}Seiten tauschen</button>` : ''}</div>
+  <div class="foot"><button type="button" class="big ${f ? 'sec' : ''}" id="passt">${f ? esc(f[0]) : s.foto ? 'Stimmt, Trade prüfen' : 'Trade prüfen'}</button></div>`;
+  if (innerWidth < 700 && $('tausch')) $('trade').querySelector('.card').after($('tausch'));
+};
+$('trade').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.t) teamwahl(b.dataset.t);
+  else if (b.dataset.e) bearbeite(b.dataset.e);
+  else if (b.dataset.a) neu(b.dataset.a, b.dataset.k);
+  else if (b.id === 'gross') { $('zoom').querySelector('img').src = $('fi').src; $('zoom').showModal(); }
+  else if (b.id === 'tausch') { [s.mine, s.theirs] = [s.theirs, s.mine]; s.geprueft = false; trade(); }
+  else if (b.id === 'passt') {
+    const f = fehlt();
+    if (f) { f[1] ? f[1]() : neu('player', f[2]); return; }
+    b.disabled = true; b.textContent = 'Wird geprüft …'; pruefen();
+  }
+});
+const pruefen = async () => {
+  try { await Liga.lade(); s.ligafehler = false; } catch { Liga.stand = null; s.ligafehler = true; }
+  if (v !== 'trade') return;
+  const l = Liga.stand;
+  s.geprueft = true; s.origin = null; s.phase = l ? l.phase : null; if (l) s.dj = String(l.dj); s.liga = !!l;
+  s.used = l ? (l.trades.some(t => t.team === s.me && t.id !== s.eintrag) ? 'yes' : 'no') : null;
+  spieler().forEach(i => { i.rookie = istRookie(i); });
+  const j = pickJahre();
+  s.djfrage = !l && (j.length ? !s.dj || +s.dj > j[0] || +s.dj < j[0] - 2 : !s.dj && spieler().some(i => i.ry));
+  weiter(-1);
+};
+// Steht ein Verstoß schon fest, braucht es keine weiteren Fragen
+const weiter = i => pruefe(s).st === 'no' || i + 1 >= fragenliste().length ? geh('ergebnis') : geh('fragen', i + 1);
+
+/* ---------- Bearbeiten im Blatt von unten ---------- */
+const blatt = html => { $('sheet').firstChild.innerHTML = html; if (!$('sheet').open) $('sheet').showModal(); };
+let tun = () => {}, fertig = () => {};
+$('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return $('sheet').close(); const b = e.target.closest('button'); if (b) b.dataset.zu != null ? $('sheet').close() : tun(b); });
+$('sheet').addEventListener('close', () => { fertig(); fertig = () => {}; s.geprueft = false; if (v === 'trade') trade(); });
+const kopf = (t, z = 'Fertig') => `<div class="hd"><h3>${t}</h3><button type="button" data-zu>${z}</button></div>`;
+const teamwahl = k => {
+  const l = TEAMS.filter(t => k === 'me' ? t[1] : t[0] !== s.me);
+  blatt(kopf(k === 'me' ? 'Welches Team hast du?' : 'Mit wem tradest du?', 'Schließen') + `<div class="tg">${l.map(t => `<button type="button" data-w="${esc(t[0])}" style="${farbe(t[0])}">${esc(t[0])}<small>${esc(t[1] || 'CPU')}</small></button>`).join('')}</div>`);
+  tun = b => { s[k] = b.dataset.w; if (k === 'me') { if (!s.foto) merke('team', s.me); if (s.other === s.me) s.other = ''; } setze(); $('sheet').close(); };
+};
+const liste = k => k === 'me' ? 'mine' : 'theirs';
+const neu = (t, k) => {
+  const i = { id: ++s.n, t, name: '', rookie: '', round: '', year: '' }; s[liste(k)].push(i); bearbeite(i.id, true);
+};
+const weg = id => { s.mine = s.mine.filter(i => i.id != id); s.theirs = s.theirs.filter(i => i.id != id); };
+const bearbeite = (id, frisch) => {
+  const i = finde(id), del = frisch ? '' : '<button type="button" class="del" data-d>Aus dem Trade entfernen</button>';
+  if (i.t === 'player') {
+    let ok = !frisch;
+    const zeilen = l => l.map(p => `<button type="button" class="hit" data-s="${SPIELER.indexOf(p)}"><span>${esc(p.n)}<small>${esc(p.p)}, NFL-Team: ${esc(p.t)}</small></span>${istRookie({ ry: p.j }) === 'yes' ? '<b>Rookie</b>' : ''}</button>`).join('');
+    blatt(kopf(i.kand?.length ? 'Welcher Spieler ist das?' : frisch ? 'Spieler hinzufügen' : 'Spieler ändern', frisch ? 'Abbrechen' : 'Schließen') + `<input type="text" id="nm" maxlength="40" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="Name des Spielers" placeholder="Namen eintippen" value="${esc(i.kand?.length ? '' : i.name)}"><div id="hits" aria-live="polite"></div>` + del);
+    const treffer = () => { const t = $('nm').value.trim(), l = t ? Suche.tippe(t) : i.kand || [];
+      $('hits').innerHTML = zeilen(l) + (t.length > 1 ? `<button type="button" class="hit frei" data-frei><span>„${esc(t)}“ so übernehmen<small>Für Spieler, die nicht in der Liste sind</small></span></button>` : i.kand?.length ? '<button type="button" class="hit frei" data-frei><span>Keiner davon<small>Name bleibt wie gelesen</small></span></button>' : ''); };
+    treffer(); $('nm').oninput = treffer; if (!i.kand?.length) $('nm').focus();
+    $('nm').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('hits').querySelector('button')?.click(); } };
+    fertig = () => { if (!ok) weg(id); };
+    tun = b => {
+      if (b.dataset.d != null) weg(id);
+      else if (b.dataset.s) setzeSpieler(i, SPIELER[b.dataset.s]);
+      else { i.name = $('nm').value.trim() || i.name; i.ry = 0; i.pos = ''; delete i.kand; }
+      ok = true; $('sheet').close();
+    };
+  } else {
+    const male = () => {
+      const a = +s.dj || 2027, j = [0, 1, 2, 3].map(x => String(a + x)); if (i.year && !j.includes(i.year)) { j.push(i.year); j.sort(); }
+      const c = (l, w, k, t) => `<div><p class="lab">${t}</p><div class="chips">${l.map(x => `<button type="button" data-${k}="${x}" aria-pressed="${w === x}">${x}</button>`).join('')}</div></div>`;
+      blatt(kopf(frisch ? 'Pick hinzufügen' : 'Pick ändern') + c(j, i.year, 'y', 'Jahr') + c(['1', '2', '3', '4', '5', '6', '7'], i.round, 'r', 'Runde') + del);
+    };
+    male(); fertig = () => { if (frisch && !i.year && !i.round) weg(id); };
+    tun = b => {
+      if (b.dataset.d != null) { weg(id); return $('sheet').close(); }
+      if (b.dataset.y) i.year = b.dataset.y; if (b.dataset.r) i.round = b.dataset.r;
+      const q = b.dataset.y ? 'y' : 'r'; male(); $('sheet').querySelector(`[data-${q}="${q === 'y' ? i.year : i.round}"]`)?.focus();
+      if (frisch && i.year && i.round) $('sheet').close();
+    };
+  }
+};
+
+/* ---------- Fragen: nur was Foto und Teamliste nicht beantworten ---------- */
+const alle = () => [...s.mine, ...s.theirs], spieler = () => alle().filter(i => i.t === 'player');
+const pickJahre = () => alle().filter(i => i.t === 'pick').map(i => +i.year).sort();
+const fremde = () => spieler().filter(i => !i.ry);
+const PHASE = [['open', 'Vor der Deadline', 'Der letzte Draft ist vorbei'], ['closed', 'Nach der Deadline', 'Der nächste Draft hat noch nicht begonnen'], ['draft', 'Während des Drafts', 'Der Draft läuft gerade']];
+const fragenliste = () => [
+  !s.liga && { k: 'phase', t: 'Wann findet der Trade statt?', o: PHASE },
+  s.djfrage && { k: 'dj', t: s.phase === 'draft' ? 'Welcher Draft läuft gerade?' : 'Welcher Draft kommt als Nächstes?', h: 'Das merkt sich die Seite auf diesem Gerät.', o: (pickJahre().length ? [2, 1, 0].map(x => pickJahre()[0] - x) : [2027, 2028, 2029, 2030]).map(j => [String(j), `Draft ${j}`]) },
+  fremde().length && { k: 'rookie', t: fremde().length > 1 ? 'Ist einer davon Rookie?' : `Ist ${esc(label(fremde()[0]))} ein Rookie?`, h: 'Nicht in der Spielerdatenbank gefunden. Rookies sind alle, die im letzten Draft neu in die Liga kamen.' },
+  s.partner === 'cpu' && { k: 'origin', t: 'Wer hat den Trade gebaut?', o: [['self', 'Ich selbst'], ['offer', 'Die CPU hat ihn angeboten']] },
+  s.partner === 'cpu' && !s.liga && s.origin === 'self' && spieler().length && { k: 'used', t: 'Hast du diese Saison schon einen CPU-Trade gebaut?', h: 'Die Saison zählt ab dem letzten Draftstart. Reine Pick-Trades und CPU-Angebote zählen nicht.', o: [['no', 'Nein, das ist mein erster'], ['yes', 'Ja, einen hatte ich schon']] }
+].filter(Boolean);
+const fragen = () => {
+  const l = fragenliste(), q = l[qi]; if (!q) return zeige('ergebnis');
+  const sp = fremde();
+  const o = q.k !== 'rookie' ? q.o.map(([w, t, h]) => `<button type="button" class="opt" data-w="${w}" aria-pressed="${s[q.k] === w}"><span>${t}${h ? `<small>${h}</small>` : ''}</span>${icon('weiter')}</button>`).join('')
+    : sp.length === 1 ? [['no', 'Nein'], ['yes', 'Ja']].map(([w, t]) => `<button type="button" class="opt" data-w="${w}" aria-pressed="${sp[0].rookie === w}"><span>${t}</span>${icon('weiter')}</button>`).join('')
+    : `<button type="button" class="opt" data-w="no"><span>Nein, keiner</span>${icon('weiter')}</button>` + sp.map(i => `<button type="button" class="opt" data-p="${i.id}"><span>${esc(label(i))}<small>${esc(s.mine.includes(i) ? s.me : s.other)}, ist Rookie</small></span>${icon('weiter')}</button>`).join('');
+  $('fragen').innerHTML = `<div class="step" aria-hidden="true">${l.map((_, i) => `<i class="${i <= qi ? 'd' : ''}"></i>`).join('')}</div><h2 tabindex="-1">${q.t}</h2>${q.h ? `<p class="soft">${q.h}</p>` : ''}<div class="opts">${o}</div><button type="button" class="link" data-z style="align-self:start;padding:0">Zurück</button>`;
+};
+$('fragen').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.z != null) return zurueck();
+  const q = fragenliste()[qi];
+  if (q.k === 'rookie') fremde().forEach(i => { i.rookie = b.dataset.p ? (i.id == b.dataset.p ? 'yes' : 'no') : b.dataset.w; });
+  else { s[q.k] = b.dataset.w; if (q.k === 'dj') merke('draftjahr', s.dj); }
+  spieler().forEach(i => { if (i.ry) i.rookie = istRookie(i); });
+  weiter(qi);
+});
+
+/* ---------- Ergebnis ---------- */
+const KOPF = { ok: ['Erlaubt', 'Der Trade passt zu allen Regeln.'], no: ['Nicht erlaubt', 'Schick diesen Trade so nicht ab.'], ask: ['Erst klären', 'Die Regeln sind hier nicht eindeutig. Frag vor dem Trade in der Gruppe nach.'], open: ['Unvollständig', 'Es fehlen noch Angaben.'] };
+const wichtig = e => e.regeln.filter(r => r.st === e.st && r.st !== 'ok');
+const grundlage = () => [PHASE.find(p => p[0] === s.phase)?.[1], pickJahre().length && s.dj && `${s.phase === 'draft' ? 'laufender' : 'nächster'} Draft ${s.dj}`, s.partner === 'cpu' && s.origin && (s.origin === 'self' ? 'selbst gebaut' : 'Angebot der CPU')].filter(Boolean).join(', ');
+const text = () => { const e = pruefe(s), L = a => a.map(i => label(i) + (i.rookie === 'yes' ? ' (Rookie)' : '')).join(', ');
+  return [`${{ ok: '✅', no: '❌', ask: '⚠️', open: '⚠️' }[e.st]} Trade-Check: ${KOPF[e.st][0]}`, '', `${s.me} geben ab: ${L(s.mine)}`, `${s.other}${s.partner === 'cpu' ? ' (CPU)' : ''} geben ab: ${L(s.theirs)}`, ...(wichtig(e).length ? ['', ...wichtig(e).map(r => `Regel ${r.nr}: ${r.txt}`)] : []), '', `Angaben: ${grundlage()}`].join('\n'); };
+const ergebnis = () => {
+  const e = pruefe(s), [a, b] = KOPF[e.st], w = wichtig(e), limit = e.st === 'ok' && s.partner === 'cpu' && s.origin === 'self' && spieler().length;
+  const m = (t, l) => `<div style="${farbe(t)}"><b>${esc(t)}</b>${l.map(i => `<p>${esc(label(i))}${i.rookie === 'yes' ? ' (Rookie)' : ''}</p>`).join('')}</div>`;
+  $('ergebnis').innerHTML = `<div class="verd ${e.st}"><div><h2 tabindex="-1">${a}</h2><p>${b}${limit ? ' Danach ist dein CPU-Trade für diese Saison verbraucht.' : ''}</p>${w.length ? `<ul>${w.map(r => `<li><small>Regel ${r.nr}: ${r.titel}</small>${esc(r.txt)}</li>`).join('')}</ul>` : ''}</div></div>
+  <div class="v"><div class="sum">${m(s.me, s.mine)}${m(s.other, s.theirs)}</div><p class="soft">Geprüft mit: ${grundlage()}.${e.st === 'no' && e.regeln.some(r => r.st === 'open') ? ' Weitere Regeln wurden nicht mehr geprüft.' : ''}</p>
+  ${s.ligafehler ? '<p class="soft">Die Liga-Daten waren nicht erreichbar, deshalb wurdest du nach Phase und CPU-Trade gefragt.</p>' : ''}
+  ${s.used === 'yes' && s.liga && s.partner === 'cpu' ? `<p class="soft">Schon eingetragen: ${esc(Liga.stand?.trades.find(t => t.team === s.me)?.text || '')}</p>` : ''}
+  ${limit && s.liga ? (s.eintrag ? '<p class="done">Dein CPU-Trade ist eingetragen.</p>' : '<div><button type="button" class="big" data-x="ein">Trade ist durch, eintragen</button><p class="soft" style="margin-top:8px">Erst antippen, wenn der Trade in Madden angenommen ist.</p></div>') : ''}
+  <a class="big ${limit && s.liga && !s.eintrag ? 'sec' : ''}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text())}">In WhatsApp teilen</a>
+  <div class="duo"><button type="button" class="big sec" data-x="copy">Text kopieren</button><button type="button" class="big sec" data-x="trade">Trade ändern</button>${fragenliste().length || s.djfrage ? '<button type="button" class="big sec" data-x="fragen">Angaben ändern</button>' : ''}<button type="button" class="big sec" data-x="neu">Neuer Trade</button></div><p class="toast" id="cm" role="status"></p></div>`;
+};
+$('ergebnis').addEventListener('click', async e => {
+  const x = e.target.closest('button')?.dataset.x; if (!x) return;
+  if (x === 'copy') { const t = text(); try { await navigator.clipboard.writeText(t); $('cm').textContent = 'Kopiert.'; } catch { $('cm').innerHTML = '<textarea readonly aria-label="Ergebnis als Text"></textarea>'; $('cm').firstChild.value = t; $('cm').firstChild.select(); } }
+  else if (x === 'trade') geh('trade');
+  else if (x === 'ein') {
+    const b = e.target.closest('button'); b.disabled = true; b.textContent = 'Wird eingetragen …';
+    const id = s.versuch ??= 't' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), k = a => a.map(label).join(', ');
+    try {
+      const o = await Liga.sende({ a: 'trade', id, team: s.me, text: `${s.me} geben ${k(s.mine)}. ${s.other} geben ${k(s.theirs)}.` });
+      if (o.ok) { s.eintrag = id; ergebnis(); }
+      else if (o.fehler === 'schon') { s.used = 'yes'; ergebnis(); }
+      else throw Error(o.fehler);
+    } catch (f) { console.warn(f); b.disabled = false; b.textContent = 'Trade ist durch, eintragen'; $('cm').textContent = 'Eintragen hat nicht geklappt. Versuch es gleich noch einmal.'; }
+  }
+  else if (x === 'fragen') { s.djfrage = !s.liga && !!(pickJahre().length || spieler().some(i => i.ry)); geh('fragen', 0); }
+  else { s = leer(); geh('start'); }
+});
+
+/* ---------- Foto ---------- */
+let modul;
+const lade = () => modul ??= new Promise((ok, no) => { const x = document.createElement('script'); x.src = 'ocr/foto.js'; x.onload = ok; x.onerror = no; document.head.append(x); }).then(() => ladeOCR()).catch(e => { modul = null; throw e; });
+const lies = async d => {
+  const nr = ++lauf;
+  if ($('fi').src) URL.revokeObjectURL($('fi').src);
+  $('fi').src = URL.createObjectURL(d); $('fehler').hidden = true; $('fb').style.width = '4%';
+  geh('lesen');
+  const melde = (t, p) => { if (nr === lauf) { $('fs').textContent = t; $('fb').style.width = p * 100 + '%'; } };
+  try {
+    melde('Texterkennung wird geladen', .06); await lade();
+    const f = await leseFoto(d, melde, TEAMS.map(t => t[0]));
+    if (nr !== lauf) return;
+    if (!f.links.items.length && !f.rechts.items.length) throw Error('nichts erkannt');
+    s = leer();
+    // Eine Spalte zeigt, was ihr Team bekommt. Links steht im Spiel, was das eigene Team abgibt; ist genau ein Team CPU, ist das andere deins.
+    let [ab, zu] = [f.links, f.rechts]; const ich = merke('team'), num = a => a.map(i => ({ ...i, id: ++s.n }));
+    if (ab.team && zu.team && user(ab.team) && (!user(zu.team) || ab.team === ich)) [ab, zu] = [zu, ab];
+    s.me = user(zu.team) ? zu.team : ''; s.other = ab.team === s.me ? '' : ab.team; setze();
+    s.mine = num(ab.items); s.theirs = num(zu.items);
+    s.mine.forEach(i => i.t === 'player' && ordne(i, s.me)); s.theirs.forEach(i => i.t === 'player' && ordne(i, s.other)); s.foto = true; s.unsicher = !f.sicher;
+    try { history.replaceState({ v: 'trade', qi: 0 }, ''); } catch {} zeige('trade');
+  } catch (x) {
+    console.warn(x); if (nr !== lauf) return;
+    $('fehler').textContent = 'Das Foto ließ sich nicht lesen. Versuch es gerader und schärfer oder trag den Trade von Hand ein.'; $('fehler').hidden = false; zeige('start');
+  }
+};
+$('datei').addEventListener('click', () => lade().catch(() => {})); // lädt schon, während das Foto ausgesucht wird
+$('datei').addEventListener('change', e => { const d = e.target.files[0]; if (d) lies(d); e.target.value = ''; });
+addEventListener('paste', e => { const d = [...e.clipboardData?.files || []].find(f => f.type.startsWith('image/')); if (d && v === 'start') lies(d); });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); const d = [...e.dataTransfer.files].find(f => f.type.startsWith('image/')); if (d && v === 'start') lies(d); });
+$('hand').addEventListener('click', () => { s = leer(); geh('trade'); });
+$('ab').addEventListener('click', () => { lauf++; s = leer(); try { history.replaceState({ v: 'trade', qi: 0 }, ''); } catch {} zeige('trade'); });
+
+/* ---------- Liga verwalten ---------- */
+let code = '';
+const lage = () => { const l = Liga.stand; $('lage').textContent = l ? `${PHASE.find(p => p[0] === l.phase)[1]}, ${l.phase === 'draft' ? 'laufender' : 'nächster'} Draft: ${l.dj}` : ''; };
+const FEHLER = { code: 'Der Code stimmt nicht.', gesperrt: 'Zu viele Fehlversuche. Warte 15 Minuten.' };
+const verwalten = async () => {
+  $('rg').close(); tun = () => {};
+  blatt(kopf('Liga verwalten', 'Schließen') + '<p class="soft">Wird geladen …</p>');
+  try { await Liga.lade(); } catch { return blatt(kopf('Liga verwalten', 'Schließen') + '<p>Die Liga-Daten sind gerade nicht erreichbar.</p>'); }
+  const l = Liga.stand || { phase: '', dj: 2027, trades: [] }, neu = { phase: l.phase, dj: l.dj };
+  let msg = '';
+  const male = () => blatt(kopf('Liga verwalten', 'Schließen') + (Liga.test ? '<p class="note">Testmodus: Die Einstellungen gelten nur auf diesem Gerät. Der Schutz per Admin-Code kommt mit den gemeinsamen Liga-Daten.</p>'
+      : `<div><label class="lab" for="code">Admin-Code</label><input type="password" id="code" autocomplete="current-password" value="${esc(code)}"></div>`)
+    + `<div><p class="lab">Aktuelle Phase</p><div class="opts">${PHASE.map(p => `<button type="button" class="opt k" data-ph="${p[0]}" aria-pressed="${neu.phase === p[0]}"><span>${p[1]}</span></button>`).join('')}</div></div>
+    <div><p class="lab">${neu.phase === 'draft' ? 'Laufender' : 'Nächster'} Draft</p><div class="jahr"><button type="button" data-j="-1" aria-label="Ein Jahr früher">−</button><strong>${neu.dj}</strong><button type="button" data-j="1" aria-label="Ein Jahr später">+</button></div></div>
+    <button type="button" class="big" data-sp ${neu.phase ? '' : 'disabled'}>Speichern</button><p class="toast" role="status">${esc(msg)}</p>
+    <div><p class="lab">Selbstgebaute CPU-Trades dieser Saison</p>${(Liga.stand?.trades || []).map(t => `<div class="ct"><span><b>${esc(t.team)}</b><small>${esc(t.text)}</small></span><button type="button" data-l="${esc(t.id)}">Löschen</button></div>`).join('') || '<p class="soft">Noch keiner eingetragen.</p>'}</div>`);
+  male();
+  tun = async b => {
+    if ($('code')) code = $('code').value;
+    msg = '';
+    if (b.dataset.ph) { neu.phase = b.dataset.ph; neu.dj = l.phase === 'draft' && neu.phase !== 'draft' ? l.dj + 1 : l.dj; return male(); } // nach dem Draft steht der nächste Jahrgang an
+    if (b.dataset.j) { neu.dj = Math.max(2026, neu.dj + +b.dataset.j); return male(); }
+    const d = b.dataset.l ? { a: 'loesche', id: b.dataset.l } : { a: 'setze', ...neu };
+    if (b.dataset.l && !b.dataset.ja) { b.dataset.ja = 1; b.textContent = 'Wirklich?'; return; }
+    b.disabled = true; b.textContent = 'Moment …';
+    try { const o = await Liga.sende({ ...d, code }); msg = o.ok ? (b.dataset.l ? 'Gelöscht.' : 'Gespeichert.') : FEHLER[o.fehler] || 'Das hat nicht geklappt.'; if (o.ok && !b.dataset.l) { l.phase = neu.phase; l.dj = neu.dj; } }
+    catch { msg = 'Die Liga-Daten sind gerade nicht erreichbar.'; }
+    if ($('sheet').open) male(); lage();
+  };
+};
+$('verw').addEventListener('click', verwalten);
+Liga.lade().then(lage).catch(() => {});
+
+$('tl').innerHTML = TEAMS.map(t => `<li>${esc(t[0])} <span>${esc(t[1] || 'CPU')}</span></li>`).join('');
+$('regeln').addEventListener('click', () => $('rg').showModal());
+for (const d of ['rg', 'zoom']) $(d).addEventListener('click', e => { if (e.target === $(d) || e.target.closest('button')) $(d).close(); });
+
+const start = d => { if (d?.s) { s = d.s; zeige(d.v === 'lesen' ? 'start' : d.v, d.qi); } else zeige('start'); };
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({ s, v, qi }));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
