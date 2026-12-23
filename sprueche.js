@@ -25,7 +25,7 @@ const SPRUECHE = {
   ],
   ask: [
     'Timeout, {name}.',
-    'Die Refs stecken noch die Köpfe zusammen.'
+    'Der Videobeweis läuft noch, {name}.'
   ]
 };
 
