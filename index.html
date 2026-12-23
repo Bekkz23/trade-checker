@@ -251,7 +251,7 @@ const ordne = (i, team) => { const k = Suche.finde(i.name, { 'Chicago Caps': 'Be
 const zeile = i => i.t === 'player'
   ? `<button type="button" class="row ${i.kand?.length ? 'f' : ''}" data-e="${i.id}"><span>${esc(label(i))}<small class="u">${i.kand?.length ? 'Welcher Spieler ist das?' : i.ry ? esc(i.pos) + (istRookie(i) === 'yes' ? ', <b>Rookie</b>' : '') : 'nicht in der Datenbank'}</small></span>${icon('stift')}</button>`
   : `<button type="button" class="row ${i.year ? '' : 'f'}" data-e="${i.id}"><span>${i.year ? `Pick ${i.year}` : 'Jahr fehlt'}${i.round ? `<small>, Runde ${i.round}</small>` : ''}</span>${icon('stift')}</button>`;
-const karte = (k, t, text) => `<div class="card" style="${farbe(t)}"><button type="button" class="team" data-t="${k}"><span><strong>${esc(t || (k === 'me' ? 'Dein Team' : 'Trade-Partner'))}</strong><small>${t ? `${esc(user(t) || 'CPU')}, ${text}` : 'Antippen und wählen'}</small></span>${icon('stift')}</button>
+const karte = (k, t, text) => `<div class="card" style="${farbe(t)}"><button type="button" class="team" data-t="${k}"><span><strong>${esc(t || (k === 'me' ? 'Dein Team' : 'Trade-Partner'))}</strong><small>${t ? `${user(t) ? 'User' : 'CPU'}, ${text}` : 'Antippen und wählen'}</small></span>${icon('stift')}</button>
   ${s[k === 'me' ? 'mine' : 'theirs'].map(zeile).join('')}<div class="plus"><button type="button" data-a="player" data-k="${k}">+ Spieler</button><button type="button" data-a="pick" data-k="${k}">+ Pick</button></div></div>`;
 const fehlt = () => !s.me ? ['Dein Team wählen', () => teamwahl('me')] : !s.other ? ['Trade-Partner wählen', () => teamwahl('other')]
   : !s.mine.length ? [`Was geben die ${s.me} ab?`, null, 'me'] : !s.theirs.length ? [`Was geben die ${s.other} ab?`, null, 'other']
@@ -475,7 +475,7 @@ const verwalten = async () => {
 $('verw').addEventListener('click', verwalten);
 Liga.lade().then(lage).catch(() => {});
 
-$('tl').innerHTML = TEAMS.map(t => `<li>${esc(t[0])} <span>${esc(t[1] || 'CPU')}</span></li>`).join('');
+$('tl').innerHTML = TEAMS.map(t => `<li>${esc(t[0])} <span>${t[1] ? 'User' : 'CPU'}</span></li>`).join('');
 $('regeln').addEventListener('click', () => $('rg').showModal());
 for (const d of ['rg', 'zoom']) $(d).addEventListener('click', e => { if (e.target === $(d) || e.target.closest('button')) $(d).close(); });
 
