@@ -29,14 +29,26 @@ main{flex:1;display:flex;flex-direction:column}
 .soft{color:var(--soft);font-size:15px}
 /* Start */
 #start{display:grid;gap:26px;align-content:center}
-#start .tx{display:grid;gap:14px}#start .tx p{color:var(--soft);font-size:17px;max-width:36ch}
+#start .tx{display:grid;gap:22px}#start .tx p{color:var(--soft);max-width:44ch}
+.held{display:flex;align-items:center;gap:18px}.held img,.held svg{flex:none;width:clamp(112px,33vw,190px);height:auto;aspect-ratio:1;object-fit:contain}.held h1{font-size:clamp(27px,8vw,50px)}
+.weg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr auto 1fr auto 1fr;align-items:center;justify-items:center;font-weight:700}.weg li{display:grid;justify-items:center;gap:6px}.weg svg{width:46px;height:46px}.weg svg.pf{width:20px;height:20px;opacity:.6;margin-bottom:26px}
+/* Spielfeld hinter der Startseite */
+.feld{position:fixed;inset:34vh 0 0;z-index:-1;overflow:hidden;perspective:420px;perspective-origin:50% 0;color:#fff;opacity:.15;mask:linear-gradient(#0000,#000 45%);-webkit-mask:linear-gradient(#0000,#000 45%);pointer-events:none}
+.feld svg{position:absolute;left:50%;bottom:-6vh;width:max(100vw,760px);height:auto;translate:-50% 0;transform:rotateX(52deg);transform-origin:50% 100%}
+body:not(.heim) .feld{opacity:.13}body.heim .feld{color:var(--mti)}body:not(.aufstart) .feld{display:none}
+/* Zeitleiste der Saison */
+.zeit{display:grid;gap:6px;max-width:460px}.zeit .bahn{position:relative;height:30px;margin:0 6px}
+.zeit .bahn::before,.zeit .bahn::after{content:"";position:absolute;top:12px;height:6px;border-radius:9px}
+.zeit .bahn::before{left:0;width:calc(50% - 5px);background:currentColor}.zeit .bahn::after{left:calc(50% + 5px);right:0;background:repeating-linear-gradient(90deg,currentColor 0 5px,#0000 5px 10px);opacity:.75}
+.zeit .bahn svg{position:absolute;top:0;width:44px;height:30px;translate:-50% 0;z-index:1}
+.zeit .orte{display:grid;grid-template-columns:1fr auto 1fr;font-weight:600;font-size:15px}.zeit .orte span:last-child{text-align:right}.zeit .orte .da{font-weight:850;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
 .up{position:relative;display:block}.up input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .up input:focus-visible+span{outline:3px solid #fff;outline-offset:3px}.up:hover .big{background:#e3e8e5}
 .acts{display:grid;gap:10px}
 @media(min-width:820px){#start{max-width:620px}}
-.mein{justify-self:start;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:4px;text-align:left}
+.mein{padding:0;justify-self:start;min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:4px;text-align:left}
 /* Startseite in voller Teamfarbe, der Rest dunkel im gleichen Ton */
-body.heim{--bg:var(--mt);color:var(--mti)}body.heim :is(.link,#start p,#start .lg){color:inherit}body.heim #start .sec{background:#0f1211;color:#fff}body.heim #start .sec:hover{background:#2a312e}
+body.heim{--bg:var(--mt);color:var(--mti)}body.heim :is(.link,#start .tx p){color:inherit}body.heim #start .sec{background:#0f1211;color:#fff}body.heim #start .sec:hover{background:#2a312e}
 /* Lesen */
 #lesen{justify-content:center;align-items:center;text-align:center}
 .scan{position:relative;width:100%;max-width:560px;border-radius:18px;overflow:hidden}.scan img{display:block;width:100%;max-height:48vh;object-fit:cover}
@@ -46,17 +58,26 @@ body.heim{--bg:var(--mt);color:var(--mti)}body.heim :is(.link,#start p,#start .l
 /* Trade */
 .pic{position:relative;padding:0;border-radius:16px;overflow:hidden;display:block;width:100%;background:#000}.pic img{display:block;width:100%;max-height:250px;object-fit:contain}
 .pic span{position:absolute;right:10px;bottom:10px;background:#000c;border-radius:99px;padding:6px 14px;font-weight:600;font-size:14px}
-.cards{display:grid;gap:6px;position:relative}
-.card{background:var(--t);color:var(--ti);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.card .team{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:52px;padding:2px 6px;width:100%}
-.team strong{display:block;font-size:26px;font-weight:800;font-stretch:118%;line-height:1.1}.team small{font-size:14px;font-weight:550}
-.row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 14px;border-radius:13px;background:var(--r);text-align:left;font-weight:700;font-size:17px}
-.row span{flex:1;overflow-wrap:anywhere}.row small{font-weight:550;font-size:14px}
-.row.f{background:var(--ask);color:#0f1211}
-.plus{display:flex;gap:8px;margin-top:auto}.plus button{flex:1;min-height:48px;border-radius:13px;border:1.5px dashed currentColor;font-weight:650}
-.swap{justify-self:center;margin:-20px 0;z-index:1;width:auto;min-height:44px;border-radius:99px;background:#0f1211;color:#fff;font-weight:650;font-size:14px;padding:0 16px;display:flex;align-items:center;gap:8px}
+/* Zwei Teamseiten, die sich in der Mitte treffen */
+.cards{display:grid;grid-template-columns:1fr 1fr;position:relative;margin:0 calc(-1*max(16px,4vw))}
+.card{background:var(--t);color:var(--ti);padding:18px 12px 16px;display:flex;flex-direction:column;gap:14px;min-height:330px}
+.card .team{display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;width:100%;border-radius:14px}
+.team strong{font-size:clamp(17px,5vw,28px);font-weight:800;font-stretch:112%;line-height:1.15;margin-top:7px}.team small{font-size:14px;font-weight:550}
+.team img,.team .wahl{width:clamp(96px,28vw,150px);height:auto;aspect-ratio:1;object-fit:contain}.team .wahl{border-radius:20px;display:grid;place-items:center;border:2px dashed currentColor}
+.dinge{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 8px}
+.row{position:relative;display:grid;justify-items:center;align-content:start;gap:5px;text-align:center;border-radius:12px;font-weight:700;font-size:15px;line-height:1.2}
+.row.p{width:100%;max-width:180px}.row span{overflow-wrap:anywhere}
+.row small{display:block;font-weight:550;font-size:13px;margin-top:2px}.row small.w,.row b.rk{background:var(--ask);color:#0f1211;border-radius:7px;padding:3px 8px;font-weight:700;font-size:13px}
+.trikot{width:86px;height:80px;display:block}.trikot text{font:800 21px Archivo,sans-serif;font-stretch:110%;text-anchor:middle;fill:var(--t)}
+.dk{display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;width:62px;height:84px;border-radius:9px;background:var(--ti);color:var(--t);overflow:hidden;padding-bottom:7px;line-height:1}
+.dk i{font-style:normal;width:100%;text-align:center;font-size:15px;font-weight:800;padding:7px 0 5px;box-shadow:0 2px 0 var(--t)}
+.dk b{font-size:34px;font-weight:900;font-stretch:112%;padding-top:3px}.dk em{font-style:normal;font-size:12px;font-weight:700}
+.dk.f{background:var(--ask);color:#0f1211;box-shadow:none}
+.plus{display:flex;justify-content:center;gap:8px;margin-top:auto;padding-top:6px}.plus button{display:grid;justify-items:center;gap:3px;min-width:68px;padding:8px 4px;border-radius:12px;font-weight:650;font-size:14px}.plus svg{height:42px;width:46px}
+.card button:hover{background:var(--r)}
+.swap{position:absolute;left:50%;top:clamp(39px,12.500vw,62px);translate:-50% 0;width:52px;height:52px;border-radius:99px;background:#0f1211;color:#fff;display:grid;place-items:center;z-index:1}.swap svg{width:24px;height:24px}button.swap:hover{background:#2a312e}
 .foot{padding-top:4px}
-@media(min-width:700px){.cards{grid-template-columns:1fr 1fr}.swap{grid-row:2;grid-column:1/-1;margin:6px 0 0}.foot{align-self:center;width:min(100%,460px)}}
+@media(min-width:700px){.cards{margin:0;border-radius:26px;overflow:hidden}.card{padding:26px}.foot{align-self:center;width:min(100%,460px)}}
 /* Fragen */
 #fragen{max-width:620px;justify-content:center;gap:24px}
 .step{display:flex;gap:6px}.step i{flex:1;height:5px;border-radius:9px;background:var(--fl2)}.step i.d{background:#fff}
@@ -65,14 +86,27 @@ body.heim{--bg:var(--mt);color:var(--mti)}body.heim :is(.link,#start p,#start .l
 .opt:hover{background:var(--fl2)}.opt small{display:block;font-weight:500;font-size:15px;color:var(--soft);margin-top:2px}
 .opt[aria-pressed=true]{background:#fff;color:#0f1211}.opt[aria-pressed=true] small{color:#48524d}
 /* Ergebnis */
-.verd{padding:clamp(30px,8vh,72px) max(16px,4vw) 34px;background:var(--fl2)}.verd>div{max-width:1000px;margin:auto;display:grid;gap:14px}
-.verd h2{font-size:clamp(43px,12.5vw,104px);font-weight:900;font-stretch:120%;letter-spacing:-.03em;line-height:.98}
+.verd{position:relative;overflow:hidden;padding:18px max(16px,4vw) 30px;background:repeating-linear-gradient(90deg,#ffffff14 0 3px,#0000 3px 76px),radial-gradient(circle at var(--lx,50%) var(--ly,170px),var(--vh,#0000),#0000 min(80vw,520px)) var(--vf,var(--fl2))}
+.verd>div{max-width:1000px;margin:auto;display:grid;gap:14px}.verd .wort{display:grid;gap:12px;align-content:center}
+.verd h2{font-size:clamp(43px,12.5vw,92px);font-weight:900;font-stretch:120%;letter-spacing:-.03em;line-height:.98}
 .verd .sp{font-size:clamp(20px,5.500vw,26px);font-weight:750;line-height:1.25}
-.verd p{font-size:18px;font-weight:550;max-width:56ch}.verd ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px;max-width:680px}
-.verd li{background:#0003;border-radius:14px;padding:13px 16px;font-weight:600}.verd li small{display:block;font-size:14px;font-weight:600;opacity:.9}
-.verd.ok{background:var(--ok)}.verd.no{background:var(--no)}.verd.ask{background:var(--ask);color:#0f1211}.verd.ask li{background:#0f12111a}
+.verd p{font-size:18px;font-weight:550;max-width:56ch}.verd ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;max-width:680px}
+.verd li{display:flex;gap:12px;background:var(--vl);border-radius:14px;padding:13px 16px;font-weight:600}.verd li small{display:block;font-size:14px;font-weight:600}.verd li svg{margin-top:2px;width:26px;height:26px}
+.verd.ok{--vf:#0c6b35;--vh:#23b062}.verd.no{--vf:#a8141c;--vh:#ec3a42;--vl:#8f141a}.verd.ask{--vf:#f7bd00;--vh:#ffe45c;--vl:#f3e2a0;color:#0f1211;}
+.szene{justify-self:stretch;display:grid;justify-items:center;margin:0 calc(-1*max(16px,4vw)) 8px;border-bottom:6px solid #fff}.ask .szene{border-color:#0f1211}.szene :is(svg,img){display:block;max-width:min(66vw,270px)}.szene img{width:100%;height:auto}.konfetti~div .wort{position:relative;z-index:1}.szene svg{display:block;width:100%;height:auto;overflow:visible}
+.no .szene{padding-bottom:6px}:is(.ok,.ask) .szene svg{overflow:hidden}
+@media(min-width:760px){.verd{padding-block:30px 0}.verd>div{grid-template-columns:1.35fr 1fr;align-items:end}.verd .wort{order:-1;align-self:center;padding-bottom:30px}.szene{margin:0;border:0}.no .szene{align-self:center}.szene :is(svg,img){max-width:350px}.verd{--lx:76%;--ly:50%}.no .szene{padding-block:6px 26px}}
+.hoch{animation:ho .7s .1s cubic-bezier(.2,1.35,.4,1) backwards}@keyframes ho{from{transform:translateY(70%)}}:is(.ok,.ask) .szene{overflow:hidden;padding-top:8px}
+.flug{animation:fl .95s .1s cubic-bezier(.3,.1,.5,1) backwards}
+@keyframes fl{0%{transform:translate(-230px,-60px) rotate(-560deg) scale(.45)}45%{transform:translate(-90px,-150px) rotate(-250deg) scale(.8)}80%{transform:translate(0,8px) rotate(6deg)}90%{transform:translate(0,-10px) rotate(-3deg)}}
+.konfetti{position:absolute;inset:0;pointer-events:none}.konfetti i{position:absolute;top:0;width:9px;height:15px;opacity:0;animation:ko var(--d) var(--w) linear}
+@keyframes ko{0%{opacity:1;transform:translate(0,-30px) rotate(0)}85%{opacity:1}100%{opacity:0;transform:translate(var(--x),620px) rotate(var(--g)) rotateX(720deg)}}
+/* Regeln als Haken und Kreuze */
+.haken{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:start}.haken details{background:var(--fl);border-radius:14px}.haken summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 12px;font-weight:700;font-size:15px;line-height:1.2;cursor:pointer;list-style:none;border-radius:14px}.haken summary::-webkit-details-marker{display:none}.haken summary:hover{background:var(--fl2)}
+.haken svg{width:28px;height:28px}.haken p{padding:2px 14px 14px;font-size:15px}.haken .aus summary{color:var(--soft)}.haken details[open]{grid-column:1/-1}
+@media(min-width:760px){.haken{grid-template-columns:repeat(4,1fr)}}
 #ergebnis .v{margin:0 auto}
-.sum{display:grid;gap:6px;grid-template-columns:1fr 1fr}.sum div{background:var(--t);color:var(--ti);border-radius:16px;padding:14px 16px}.sum b{font-weight:800;font-stretch:112%;font-size:18px;display:block;margin-bottom:4px}.sum p{font-size:15px;font-weight:550}
+.sum{display:grid;grid-template-columns:1fr 1fr;border-radius:20px;overflow:hidden}.sum>div{background:var(--t);color:var(--ti);padding:16px 10px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}.sum>div>img{width:76px;height:76px;object-fit:contain}.sum>div>b{font-weight:800;font-stretch:112%;font-size:17px;margin-top:-5px}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.duo .big{font-size:16px}
 /* Dialoge */
 dialog{--bg:var(--bg0,#0f1211);border:0;padding:0;color:var(--ink);background:var(--fl);width:100%;max-width:560px;max-height:88vh;margin:auto auto 0;border-radius:24px 24px 0 0;overflow:auto}
@@ -84,12 +118,10 @@ dialog .in{padding:20px 18px 24px;display:grid;gap:16px}
 .chips button[aria-pressed=true]{background:#fff;color:#0f1211}
 .lab{font-weight:650;margin-bottom:8px}
 input[type=text],input[type=password]{width:100%;height:56px;border-radius:13px;border:2px solid var(--fl2);background:var(--bg);padding:0 16px;font-size:18px;font-weight:650}
-.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tg button{display:flex;align-items:center;gap:9px;min-height:62px;text-align:left;border-radius:13px;padding:8px;font-size:clamp(13px,3.700vw,16px);background:var(--t);color:var(--ti);font-weight:750;line-height:1.2}.tg img{flex:none;border-radius:9px}.tg button>span:first-child{padding-left:6px}.tg small{display:block;font-weight:550;font-size:13px}
+.tg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tg button{display:flex;align-items:center;gap:9px;min-height:62px;text-align:left;border-radius:13px;padding:8px;font-size:clamp(13px,3.700vw,16px);background:var(--t);color:var(--ti);font-weight:750;line-height:1.2}.tg img{flex:none;object-fit:contain}.tg button>span:first-child{padding-left:6px}.tg small{display:block;font-weight:550;font-size:13px}
 .del{color:#ff9a9d;min-height:48px;font-weight:650}
 #rg{max-width:760px}#rg ol,#rg ul{margin:0;padding-left:22px}#rg li{margin-bottom:9px}#rg .tl{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:4px 18px}#rg .tl li{margin:0}#rg .tl span{color:var(--soft)}
 #zoom{max-width:none;width:100%;height:100%;max-height:none;margin:0;border-radius:0;background:#000}#zoom div{overflow:auto;height:100%}#zoom img{display:block;min-width:min(1100px,230vw);margin:auto}#zoom button{position:fixed;right:14px;top:14px;min-height:46px;padding:0 20px;border-radius:99px;background:#fff;color:#0f1211;font-weight:700}
-.lg:empty{display:none}#start .lg{color:var(--ink);font-weight:700}
-.row .u{display:block}.row .u b{background:var(--ask);color:#0f1211;border-radius:6px;padding:1px 7px;font-weight:750}
 #hits{display:grid;gap:8px}.hit{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:56px;padding:8px 14px;border-radius:13px;background:var(--fl2);font-weight:700}.hit small{display:block;font-weight:500;font-size:14px;color:var(--soft)}.hit b{background:var(--ask);color:#0f1211;border-radius:6px;padding:1px 8px;font-size:14px}.hit.frei{background:none;border:1.5px dashed #56605b}
 .opt.k{min-height:54px;font-size:17px;background:var(--fl2)}.opt.k[aria-pressed=true]{background:#fff}
 .jahr{display:flex;align-items:center;gap:18px}.jahr strong{font-size:28px;font-weight:800}.jahr button{width:54px;height:54px;border-radius:13px;background:var(--fl2);font-size:26px;font-weight:600}
@@ -104,11 +136,14 @@ svg{flex:none}
 </head>
 <body>
 <header><b>Madden Franchise Germany<small>Trade-Checker</small></b><button class="link" id="regeln" type="button">Regeln und Liga</button></header>
+<div class="feld" id="feld" aria-hidden="true"></div>
 <main>
 <section class="v" id="start">
-<div class="tx"><h1 tabindex="-1" id="gruss">Passt dein Trade?</h1><p id="lage" class="lg"></p><p>Foto hochladen, kurz prüfen, Ergebnis sehen. Am besten bevor du den Trade in Madden abschickst.</p>
+<div class="tx"><div class="held"><span id="wappen" style="display:contents"></span><h1 tabindex="-1" id="gruss">Passt dein Trade?</h1></div>
+<ol class="weg" id="weg"></ol>
 <div class="acts"><label class="up"><input type="file" id="datei" accept="image/*"><span class="big">Foto vom Trade hochladen</span></label>
 <button class="big sec" id="hand" type="button">Von Hand eintragen</button></div>
+<div class="zeit" id="lage" hidden></div>
 <button class="mein" id="mein" type="button"></button>
 <p class="toast" id="fehler" role="alert" hidden></p>
 <p class="soft" style="font-size:15px">Das Foto bleibt auf deinem Gerät. Beim ersten Mal lädt die Seite rund 8 MB.</p></div>
@@ -224,13 +259,44 @@ function pruefe(s) {
 {
 const $ = i => document.getElementById(i), esc = t => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const FARBE = { '49ers': '#aa0000', Bengals: '#fb4f14', Bills: '#00338d', Broncos: '#fb4f14', Browns: '#5a2a0c', Buccaneers: '#d50a0a', Cardinals: '#97233f', Chargers: '#0080c6', 'Chicago Caps': '#c83803', Chiefs: '#e31837', Colts: '#1f4f9c', Commanders: '#6e1a1a', Cowboys: '#0a3a8c', Dolphins: '#008e97', Eagles: '#00565e', Falcons: '#a71930', Giants: '#0b2f8a', Jaguars: '#006778', Jets: '#125740', Lions: '#0076b6', Oilers: '#4b92db', Packers: '#28503f', Panthers: '#0085ca', Patriots: '#1c3f77', Raiders: '#a5acaf', Rams: '#1f4fb8', Ravens: '#35209c', Saints: '#d3bc8d', Seahawks: '#69be28', Steelers: '#ffb612', Titans: '#4b92db', Vikings: '#4f2683' };
-// Logos nur zur Erkennung der Teams in der Teamauswahl. Chicago Caps nutzen das der Bears, die Oilers das der Texans.
+// Logos zur Erkennung der Teams. Chicago Caps nutzen das der Bears, die Oilers das der Texans.
 const LOGO = { Cardinals: 'ari', Falcons: 'atl', Ravens: 'bal', Bills: 'buf', Panthers: 'car', 'Chicago Caps': 'chi', Bengals: 'cin', Browns: 'cle', Cowboys: 'dal', Broncos: 'den', Lions: 'det', Packers: 'gb', Colts: 'ind', Jaguars: 'jax', Chiefs: 'kc', Rams: 'la', Chargers: 'lac', Raiders: 'lv', Dolphins: 'mia', Vikings: 'min', Patriots: 'ne', Saints: 'no', Giants: 'nyg', Jets: 'nyj', Eagles: 'phi', Steelers: 'pit', Seahawks: 'sea', '49ers': 'sf', Buccaneers: 'tb', Titans: 'ten', Oilers: 'hou', Commanders: 'was' };
+// Die Datenbank führt sehr feine Positionen, angezeigt werden die gängigen Kürzel
+const POS = { NT: 'DT', T: 'OT', G: 'OG', ILB: 'LB', MLB: 'LB', OLB: 'LB', FS: 'S', SS: 'S' };
+SPIELER.forEach(p => { p.p = POS[p.p] || p.p; });
 const farbe = t => { // Schrift hell oder dunkel, je nachdem was besser lesbar ist
   const c = FARBE[t] || '#39423e', l = [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255).map(x => x <= .04 ? x / 12.9 : ((x + .055) / 1.055) ** 2.4), L = l[0] * .2126 + l[1] * .7152 + l[2] * .0722;
   return L > .2 ? `--t:${c};--ti:#0f1211;--r:#ffffff4d` : `--t:${c};--ti:#fff;--r:#0000003d`; };
-const I = { stift: '<path d="M4 16l1-4 8-8 3 3-8 8z"/>', weiter: '<path d="M7 4l6 6-6 6"/>', tausch: '<path d="M6 3v13M2.500 12.500L6 16l3.500-3.500M14 17V4M10.500 7.500L14 4l3.500 3.500"/>' };
+const I = { stift: '<path d="M4 16l1-4 8-8 3 3-8 8z"/>', plus: '<path d="M10 4v12M4 10h12"/>', weiter: '<path d="M7 4l6 6-6 6"/>', tausch: '<path d="M3 7h13M12.500 3.500L16 7l-3.500 3.500M17 13H4M7.500 9.500L4 13l3.500 3.500"/>' };
+const logo = (t, g) => LOGO[t] ? `<img src="logos/${LOGO[t]}.webp" alt="" width="${g}" height="${g}">` : '';
 const icon = n => `<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+/* ---------- Gezeichnete Bilder ---------- */
+const BILD = (() => {
+  const svg = (b, i, x = '') => `<svg viewBox="0 0 ${b}" aria-hidden="true" ${x}>${i}</svg>`;
+  const linie = 'fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"';
+  const trikot = 'M30 5L15 11L1 30L15 41L21 35V76H65V35L71 41L85 30L71 11L56 5Q43 16 30 5Z';
+  const rund = (f, z, p) => svg('28 28', `<circle cx="14" cy="14" r="13" fill="${f}"/><path d="${p}" fill="none" stroke="${z}" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/>`);
+  const yard = [...Array(15)].map((_, i) => { const y = 40 + i * 100, n = i % 2 ? 0 : 10 + ((i / 2) % 5) * 10; return `<path d="M0 ${y}H1000" stroke-width="7"/>${[25, 50, 75].map(d => `<path d="M360 ${y + d}h26M614 ${y + d}h26M0 ${y + d}h26M974 ${y + d}h26" stroke-width="6"/>`).join('')}${n ? `<text x="170" y="${y + 24}">${String(n).split('').join(' ')}</text><text x="830" y="${y + 24}">${String(n).split('').join(' ')}</text>` : ''}`; }).join('');
+  return {
+    trikot,
+    plusTrikot: svg('86 80', `<path d="${trikot}" fill="none" stroke="currentColor" stroke-width="3.500" stroke-dasharray="7 5"/><path d="M43 38v24M31 50h24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>`),
+    plusKarte: svg('86 80', '<rect x="15" y="3" width="56" height="74" rx="9" fill="none" stroke="currentColor" stroke-width="3.500" stroke-dasharray="7 5"/><path d="M43 28v24M31 40h24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>'),
+    foto: svg('46 46', `<g ${linie}><path d="M5 15q0-3 3-3h6l3-5h12l3 5h6q3 0 3 3v20q0 3-3 3H8q-3 0-3-3z"/><circle cx="23" cy="24" r="8"/></g>`),
+    lupe: svg('46 46', `<g ${linie}><rect x="6" y="5" width="25" height="35" rx="4"/><path d="M12 14h13M12 21h7"/><circle cx="29" cy="28" r="8" /><path d="M35 34l7 7"/></g>`),
+    haken: rund('#1c9a4e', '#fff', 'M8 14.500l4.200 4.200L20.500 10'),
+    kreuz: rund('#fff', '#b3161d', 'M9.500 9.500l9 9M18.500 9.500l-9 9'),
+    frage: rund('#0f1211', '#ffd21f', 'M10.500 11q0-3.500 3.500-3.500t3.500 3.200q0 2-3.500 4v1.300M14 20.500v.1'),
+    strich: rund('#4b5651', '#fff', 'M9 14h10'),
+    ball: svg('120 120', '<g transform="rotate(-38 60 60)"><path d="M4 60Q30 24 60 24T116 60Q90 96 60 96T4 60Z" fill="#8a4a24"/><path d="M27 37q9 23 0 46M93 37q-9 23 0 46" stroke="#fff" stroke-width="6" fill="none"/><path d="M42 60h36M48 52v16M56 52v16M64 52v16M72 52v16" stroke="#fff" stroke-width="4" stroke-linecap="round"/></g>'),
+    ei: svg('44 30', '<path d="M2 15Q11 2 22 2T42 15Q33 28 22 28T2 15Z" fill="#8a4a24" stroke="#fff" stroke-width="2.500"/><path d="M15 15h14M18 12v6M22 12v6M26 12v6" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
+    feld: svg('1000 1500', `<g stroke="currentColor" fill="currentColor">${yard}<path d="M4 0V1500M996 0V1500" stroke-width="10"/></g>`).replace('<svg', '<svg style="font:800 72px Archivo,sans-serif;text-anchor:middle"'),
+    ok: '<img class="hoch" src="bilder/schiri.webp" alt="">',
+    ask: '<img class="hoch" src="bilder/videobeweis.webp" alt="">',
+    no: '<img class="flug" src="bilder/flagge.webp" alt="">'
+  };
+})();
+const konfetti = () => { const z = (a, b) => a + Math.random() * (b - a), f = ['#fff', '#ffd21f', FARBE[s.me], FARBE[s.other]];
+  return `<div class="konfetti" aria-hidden="true">${[...Array(46)].map((_, i) => `<i style="left:${z(0, 98).toFixed(1)}%;background:${f[i % 4]};--x:${z(-60, 60).toFixed()}px;--g:${z(200, 900).toFixed()}deg;--d:${z(2, 3.800).toFixed(2)}s;--w:${z(.2, 1.400).toFixed(2)}s"></i>`).join('')}</div>`; };
 const mem = {}, merke = (k, v) => { if (v) mem[k] = v; try { if (v) localStorage.setItem(k, v); return localStorage.getItem(k) || mem[k] || ''; } catch { return mem[k] || ''; } };
 const user = t => TEAMS.find(x => x[0] === t)?.[1] ?? '';
 const leer = () => { const me = merke('team'); return { phase: null, partner: null, me: user(me) ? me : '', other: '', origin: null, used: null, mine: [], theirs: [], n: 0, dj: merke('draftjahr'), djfrage: false, foto: false, geprueft: false }; };
@@ -240,7 +306,8 @@ let s = leer(), v = 'start', qi = 0, lauf = 0, verlauf = true;
 const meinTeam = () => { const t = merke('team'); return user(t) ? t : ''; };
 const heim = () => {
   const t = meinTeam(), r = document.documentElement.style, m = (x, p) => `color-mix(in srgb, ${FARBE[t]} ${p}%, ${x})`;
-  document.body.classList.toggle('heim', !!t && v === 'start');
+  document.body.classList.toggle('heim', !!t && v === 'start'); document.body.classList.toggle('aufstart', v === 'start');
+  $('wappen').innerHTML = t ? logo(t, 168) : BILD.ball;
   if (t) {
     const f = farbe(t).split(';').map(x => x.split(':')[1]);
     for (const [k, w] of [['--mt', f[0]], ['--mti', f[1]], ['--bg', m('#0b0e0d', 20)], ['--bg0', m('#0b0e0d', 20)], ['--fl', m('#161b19', 24)], ['--fl2', m('#29302d', 28)]]) r.setProperty(k, w);
@@ -255,7 +322,7 @@ const zeige = (n, i = 0) => {
   if (n !== 'start' && n !== 'lesen' && n !== 'trade' && !s.geprueft) n = 'trade';
   v = n; qi = i;
   for (const x of ['start', 'lesen', 'trade', 'fragen', 'ergebnis']) $(x).hidden = x !== n;
-  heim(); if (n === 'start') begruesse(); if (n === 'ergebnis') s.spruch = '';
+  heim(); if (n === 'start') begruesse(); if (n === 'ergebnis') s.spruch = s.gefeiert = '';
   ({ trade, fragen, ergebnis })[n]?.();
   scrollTo(0, 0); $(n).querySelector('h1,h2')?.focus({ preventScroll: true });
 };
@@ -271,11 +338,17 @@ const saison = () => Liga.saison() ?? (s.phase && s.dj ? Liga.saison({ phase: s.
 const istRookie = i => i.ry && saison() ? (i.ry >= saison() ? 'yes' : 'no') : ''; // Rookie bis zum Start des nächsten Drafts
 const setzeSpieler = (i, p) => { i.name = p.n; i.pos = p.p; i.ry = p.j; delete i.kand; };
 const ordne = (i, team) => { const k = Suche.finde(i.name, { 'Chicago Caps': 'Bears', Oilers: 'Texans' }[team] || team); if (k.length === 1) setzeSpieler(i, k[0]); else if (k.length) i.kand = k.slice(0, 12); };
-const zeile = i => i.t === 'player'
-  ? `<button type="button" class="row ${i.kand?.length ? 'f' : ''}" data-e="${i.id}"><span>${esc(label(i))}<small class="u">${i.kand?.length ? 'Welcher Spieler ist das?' : i.ry ? esc(i.pos) + (istRookie(i) === 'yes' ? ', <b>Rookie</b>' : '') : 'nicht in der Datenbank'}</small></span>${icon('stift')}</button>`
-  : `<button type="button" class="row ${i.year ? '' : 'f'}" data-e="${i.id}"><span>${i.year ? `Pick ${i.year}` : 'Jahr fehlt'}${i.round ? `<small>, Runde ${i.round}</small>` : ''}</span>${icon('stift')}</button>`;
-const karte = (k, t, text) => `<div class="card" style="${farbe(t)}"><button type="button" class="team" data-t="${k}"><span><strong>${esc(t || (k === 'me' ? 'Dein Team' : 'Trade-Partner'))}</strong><small>${t ? `${user(t) ? 'User' : 'CPU'}, ${text}` : 'Antippen und wählen'}</small></span>${icon('stift')}</button>
-  ${s[k === 'me' ? 'mine' : 'theirs'].map(zeile).join('')}<div class="plus"><button type="button" data-a="player" data-k="${k}">+ Spieler</button><button type="button" data-a="pick" data-k="${k}">+ Pick</button></div></div>`;
+const trikot = i => `<svg class="trikot" viewBox="0 0 86 80" aria-hidden="true"><path d="${BILD.trikot}" fill="var(--ti)"/><path d="M9 24l12 9M77 24l-12 9M6.500 28.500l12 9M79.500 28.500l-12 9" stroke="var(--t)" stroke-width="2.500"/><text x="43" y="54">${esc(i.pos || '')}</text></svg>`;
+const draftkarte = i => `<span class="dk ${i.year ? '' : 'f'}"><i>${i.year || '?'}</i><b>${i.round || '–'}</b><em>Runde</em></span>`;
+// Ein Spieler als Trikot oder ein Pick als Draft-Karte; ohne Knopf auf der Ergebnisseite
+const ding = (i, knopf) => {
+  const p = i.t === 'player', kl = `row ${p ? 'p' : ''}`, frage = p && i.kand?.length;
+  const innen = p ? `${trikot(i)}<span>${esc(label(i))}${frage ? '<small class="w">Welcher Spieler ist das?</small>' : knopf && !i.ry ? '<small>nicht in der Datenbank</small>' : ''}</span>${(knopf ? istRookie(i) : i.rookie) === 'yes' ? '<b class="rk">Rookie</b>' : ''}` : draftkarte(i) + (i.year ? '' : '<small class="w">Jahr fehlt</small>');
+  return knopf ? `<button type="button" class="${kl}" data-e="${i.id}" ${p ? '' : `aria-label="${esc(i.year ? label(i) : 'Pick, Jahr fehlt')}, ändern"`}>${innen}</button>` : `<div class="${kl}" ${p ? '' : `role="img" aria-label="${esc(label(i))}"`}>${innen}</div>`;
+};
+const dinge = (l, knopf) => ['player', 'pick'].map(a => l.filter(i => i.t === a)).filter(x => x.length).map(x => `<div class="dinge">${x.map(i => ding(i, knopf)).join('')}</div>`).join('');
+const karte = (k, t, text) => `<div class="card" style="${farbe(t)}"><button type="button" class="team" data-t="${k}">${t ? logo(t, 136) || '<span class="wahl"></span>' : `<span class="wahl">${icon('plus')}</span>`}<strong>${esc(t || (k === 'me' ? 'Dein Team' : 'Trade-Partner'))}</strong><small>${t ? `${user(t) ? 'User' : 'CPU'}, ${text}` : 'Antippen und wählen'}</small></button>
+  ${dinge(s[k === 'me' ? 'mine' : 'theirs'], true)}<div class="plus"><button type="button" data-a="player" data-k="${k}">${BILD.plusTrikot}+ Spieler</button><button type="button" data-a="pick" data-k="${k}">${BILD.plusKarte}+ Pick</button></div></div>`;
 const fehlt = () => !s.me ? ['Dein Team wählen', () => teamwahl('me')] : !s.other ? ['Trade-Partner wählen', () => teamwahl('other')]
   : !s.mine.length ? [`Was geben die ${s.me} ab?`, null, 'me'] : !s.theirs.length ? [`Was geben die ${s.other} ab?`, null, 'other']
   : alle().some(i => i.kand?.length) ? ['Spieler auswählen', () => bearbeite(alle().find(i => i.kand?.length).id)]
@@ -285,9 +358,8 @@ const trade = () => {
   $('trade').innerHTML = `<h2 tabindex="-1">${s.foto ? 'Stimmt alles?' : 'Wer gibt was ab?'}</h2>
   ${s.foto ? `<p class="soft">${s.unsicher ? 'Die beiden Seiten waren nicht klar zu erkennen. Prüfe besonders, wer was abgibt. ' : ''}Vergleiche mit deinem Foto, auch ob etwas fehlt. Zum Ändern antippen.</p>` : ''}
   ${$('fi').src && s.foto ? `<button type="button" class="pic" id="gross"><img src="${$('fi').src}" alt="Dein Foto vom Trade"><span>Vergrößern</span></button>` : ''}
-  <div class="cards">${karte('me', s.me, 'gibt ab')}${karte('other', s.other, 'gibt ab')}${s.mine.length || s.theirs.length ? `<button type="button" class="swap" id="tausch">${icon('tausch')}Seiten tauschen</button>` : ''}</div>
+  <div class="cards">${karte('me', s.me, 'gibt ab')}${karte('other', s.other, 'gibt ab')}${s.mine.length || s.theirs.length ? `<button type="button" class="swap" id="tausch" aria-label="Seiten tauschen" title="Seiten tauschen">${icon('tausch')}</button>` : `<span class="swap">${icon('tausch')}</span>`}</div>
   <div class="foot"><button type="button" class="big ${f ? 'sec' : ''}" id="passt">${f ? esc(f[0]) : s.foto ? 'Stimmt, Trade prüfen' : 'Trade prüfen'}</button></div>`;
-  if (innerWidth < 700 && $('tausch')) $('trade').querySelector('.card').after($('tausch'));
 };
 $('trade').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -322,7 +394,7 @@ let tun = () => {}, fertig = () => {};
 $('sheet').addEventListener('click', e => { if (e.target === $('sheet')) return $('sheet').close(); const b = e.target.closest('button'); if (b) b.dataset.zu != null ? $('sheet').close() : tun(b); });
 $('sheet').addEventListener('close', () => { fertig(); fertig = () => {}; s.geprueft = false; if (v === 'trade') trade(); });
 const kopf = (t, z = 'Fertig') => `<div class="hd"><h3>${t}</h3><button type="button" data-zu>${z}</button></div>`;
-const teamliste = l => `<div class="tg">${l.map(t => `<button type="button" data-w="${esc(t[0])}" style="${farbe(t[0])}">${LOGO[t[0]] ? `<img src="logos/${LOGO[t[0]]}.webp" alt="" width="46" height="46">` : ''}<span>${esc(t[0])}<small>${esc(t[1] || 'CPU')}</small></span></button>`).join('')}</div>`;
+const teamliste = l => `<div class="tg">${l.map(t => `<button type="button" data-w="${esc(t[0])}" style="${farbe(t[0])}">${logo(t[0], 46)}<span>${esc(t[0])}<small>${esc(t[1] || 'CPU')}</small></span></button>`).join('')}</div>`;
 const teamwahl = k => {
   const l = TEAMS.filter(t => k === 'me' ? t[1] : t[0] !== s.me);
   blatt(kopf(k === 'me' ? 'Welches Team hast du?' : 'Mit wem tradest du?', 'Schließen') + teamliste(l));
@@ -409,14 +481,15 @@ const text = () => { const e = pruefe(s), L = a => a.map(i => label(i) + (i.rook
 const ergebnis = () => {
   const e = pruefe(s); s.spruch ||= spruch(e.st, user(s.me));
   const [a, b] = KOPF[e.st], w = wichtig(e), limit = e.st === 'ok' && s.partner === 'cpu' && s.origin === 'self' && spieler().length;
-  const m = (t, l) => `<div style="${farbe(t)}"><b>${esc(t)}</b>${l.map(i => `<p>${esc(label(i))}${i.rookie === 'yes' ? ' (Rookie)' : ''}</p>`).join('')}</div>`;
-  $('ergebnis').innerHTML = `<div class="verd ${e.st}"><div><h2 tabindex="-1">${a}</h2>${s.spruch ? `<p class="sp">${esc(s.spruch)}</p>` : ''}<p>${b}${limit ? ' Danach ist dein CPU-Trade für diese Saison verbraucht.' : ''}</p>${w.length ? `<ul>${w.map(r => `<li><small>Regel ${r.nr}: ${r.titel}</small>${esc(r.txt)}</li>`).join('')}</ul>` : ''}</div></div>
-  <div class="v"><div class="sum">${m(s.me, s.mine)}${m(s.other, s.theirs)}</div><p class="soft">Geprüft mit: ${grundlage()}.${e.st === 'no' && e.regeln.some(r => r.st === 'open') ? ' Weitere Regeln wurden nicht mehr geprüft.' : ''}</p>
+  const m = (t, l) => `<div style="${farbe(t)}">${logo(t, 64)}<b>${esc(t)}</b>${dinge(l)}</div>`;
+  const rest = e.regeln.filter(r => !w.includes(r)), z = r => r.st === 'ok' ? BILD.haken : r.st === 'no' ? BILD.kreuz : r.st === 'ask' ? BILD.frage : BILD.strich;
+  $('ergebnis').innerHTML = `<div class="verd ${e.st}">${e.st === 'ok' && !s.gefeiert ? konfetti() : ''}<div><div class="szene" aria-hidden="true">${BILD[e.st] || BILD.ask}</div><div class="wort"><h2 tabindex="-1">${a}</h2>${s.spruch ? `<p class="sp">${esc(s.spruch)}</p>` : ''}<p>${b}${limit ? ' Danach ist dein CPU-Trade für diese Saison verbraucht.' : ''}</p>${w.length ? `<ul>${w.map(r => `<li>${z(r)}<span><small>Regel ${r.nr}: ${r.titel}</small>${esc(r.txt)}</span></li>`).join('')}</ul>` : ''}</div></div></div>
+  <div class="v"><div class="haken">${rest.map(r => `<details class="${r.st === 'ok' ? '' : 'aus'}"><summary>${z(r)}<span>${r.titel}</span></summary><p>${esc(r.st === 'open' ? 'Noch nicht geprüft.' : r.txt)}</p></details>`).join('')}</div><div class="sum">${m(s.me, s.mine)}${m(s.other, s.theirs)}</div><p class="soft">Geprüft mit: ${grundlage()}.${e.st === 'no' && e.regeln.some(r => r.st === 'open') ? ' Weitere Regeln wurden nicht mehr geprüft.' : ''}</p>
   ${s.ligafehler ? '<p class="soft">Die Liga-Daten waren nicht erreichbar, deshalb wurdest du nach Phase und CPU-Trade gefragt.</p>' : ''}
   ${s.used === 'yes' && s.liga && s.partner === 'cpu' ? `<p class="soft">Schon eingetragen: ${esc(Liga.stand?.trades.find(t => t.team === s.me)?.text || '')}</p>` : ''}
   ${limit && s.liga ? (s.eintrag ? '<p class="done">Dein CPU-Trade ist eingetragen.</p>' : '<div><button type="button" class="big" data-x="ein">Trade ist durch, eintragen</button><p class="soft" style="margin-top:8px">Erst antippen, wenn der Trade in Madden angenommen ist.</p></div>') : ''}
   <a class="big ${limit && s.liga && !s.eintrag ? 'sec' : ''}" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text())}">In WhatsApp teilen</a>
-  <div class="duo"><button type="button" class="big sec" data-x="copy">Text kopieren</button><button type="button" class="big sec" data-x="trade">Trade ändern</button>${fragenliste().length || s.djfrage ? '<button type="button" class="big sec" data-x="fragen">Angaben ändern</button>' : ''}<button type="button" class="big sec" data-x="neu">Neuer Trade</button></div><p class="toast" id="cm" role="status"></p></div>`;
+  <div class="duo"><button type="button" class="big sec" data-x="copy">Text kopieren</button><button type="button" class="big sec" data-x="trade">Trade ändern</button>${fragenliste().length || s.djfrage ? '<button type="button" class="big sec" data-x="fragen">Angaben ändern</button>' : ''}<button type="button" class="big sec" data-x="neu">Neuer Trade</button></div><p class="toast" id="cm" role="status"></p></div>`; s.gefeiert = true;
 };
 $('ergebnis').addEventListener('click', async e => {
   const x = e.target.closest('button')?.dataset.x; if (!x) return;
@@ -473,7 +546,10 @@ $('ab').addEventListener('click', () => { lauf++; s = leer(); try { history.repl
 
 /* ---------- Liga verwalten ---------- */
 let code = '';
-const lage = () => { const l = Liga.stand; $('lage').textContent = l ? `${PHASE.find(p => p[0] === l.phase)[1]}, ${l.phase === 'draft' ? 'laufender' : 'nächster'} Draft: ${l.dj}` : ''; };
+const lage = () => { // Zeitleiste: durchgezogen heißt Trades offen, gestrichelt heißt geschlossen
+  const l = Liga.stand, da = p => l.phase === p ? 'class="da"' : ''; $('lage').hidden = !l; if (!l) return;
+  $('lage').innerHTML = `<div class="bahn" aria-hidden="true"><span style="position:absolute;left:${{ open: 25, closed: 75, draft: 96 }[l.phase]}%">${BILD.ei}</span></div><div class="orte"><span ${da('open')}>Saison</span><span ${da('closed')}>Deadline</span><span ${da('draft')}>Draft ${l.dj}</span></div><p>${PHASE.find(p => p[0] === l.phase)[1]}</p>`;
+};
 const FEHLER = { code: 'Der Code stimmt nicht.', gesperrt: 'Zu viele Fehlversuche. Warte 15 Minuten.' };
 const verwalten = async () => {
   $('rg').close(); tun = () => {};
@@ -501,6 +577,8 @@ const verwalten = async () => {
     if ($('sheet').open) male(); lage();
   };
 };
+$('weg').innerHTML = [['foto', 'Foto'], ['lupe', 'Prüfen'], ['haken', 'Ergebnis']].map(([b, t]) => `<li>${BILD[b]}${t}</li>`).join(`<li aria-hidden="true">${icon('weiter').replace('<svg', '<svg class="pf"')}</li>`);
+$('feld').innerHTML = BILD.feld;
 $('verw').addEventListener('click', verwalten);
 Liga.lade().then(lage).catch(() => {});
 
